@@ -8,6 +8,9 @@ Bu belge üç el yazısı taslaktan ve paylaşılan proje kontrol raporundan haz
 
 | Belge | İçerik |
 |---|---|
+| [team.md](team.md) | Ekip görev dağılımı ve birleşme noktaları |
+| [contributing.md](contributing.md) | Git dal düzeni (`main`, `dev`, `feature/...`) ve PR akışı |
+| [development.md](development.md) | Ekip teknoloji/sürüm standardı, yerel kurulum ve geliştirme ortamı rehberi |
 | [database.md](database.md) | MSSQL tabloları, ilişkiler, bütünlük ve raporlama kuralları |
 | [pages.md](pages.md) | Login, Dashboard, Management, Statistics ve kullanıcı akışları |
 | [handoffs.md](handoffs.md) | Ekip sorumlulukları, servis sözleşmeleri, seri protokol ve entegrasyon testleri |
@@ -15,7 +18,7 @@ Bu belge üç el yazısı taslaktan ve paylaşılan proje kontrol raporundan haz
 ## 2. Notlardan gelen kapsam
 
 - Donanım: ESP8266 NodeMCU V3, RFID-RC522, RGB LED; LCD ekran isteğe bağlı. Ekranın ölçüsü/modeli fotoğrafta kesin okunmadığından belirlenmemiştir.
-- Firmware: Arduino ortamında C++; masaüstü: C# Windows Forms; veritabanı: Microsoft SQL Server.
+- Firmware: Arduino ortamında C++; masaüstü: C# Windows Forms (.NET Framework 4.8, Visual Studio Community 2026); veritabanı: Microsoft SQL Server 2022 Express 16.x, yönetim için SSMS 22.11.3. Sürüm ayrıntıları ve doğrulanmış yerel kurulum için [development.md](development.md).
 - Kullanıcı adı ve şifre ile uygulama girişi.
 - Dashboard: yaklaşık %30 sol bağlantı/gezinme paneli, %70 son okunan kişi ve hareket listesi.
 - Kart UID bilgisini seri porttan alma, SQL üzerinden sorgulama, sonucu arayüzde gösterme ve cihaza geri gönderme.
@@ -80,13 +83,18 @@ RfidEntryTracking/
   Contracts/
   Services/
   Data/Repositories/
-firmware/rfid_reader/rfid_reader.ino
-sql/001_initial_schema.sql
-sql/002_seed_reference_data.sql
+firmware/esp8266/
+database/schema/
+database/seeds/
+database/migrations/
 docs/architecture.md
 docs/database.md
 docs/pages.md
 docs/handoffs.md
+docs/development.md
+docs/team.md
+docs/contributing.md
+.github/pull_request_template.md
 .gitignore
 ```
 
@@ -136,10 +144,10 @@ MVP bitti sayılması için: kayıtlı/kayıtsız kart ayrımı, manuel giriş/�
 
 - LCD modeli ve bağlantı tipi; 'yoksa çalışmalı' şartı korunur.
 - RGB pinleri ve seri çıkıştaki mevcut Arduino kodu: bu belgede bilinmiyor, pin tahmini yapılmadı.
-- Ofis sayısı, çoklu bilgisayar gereksinimi ve SQL Server kurulum şekli.
+- Ofis sayısı, çoklu bilgisayar gereksinimi ve paylaşımlı/uzak SQL Server kurulumu (yerel `.\SQLEXPRESS` geliştirme kurulumu için [development.md](development.md)).
 - Viewer rolünün gerçek erişim kapsamı; başlangıç önerisi yalnızca istatistik görüntüleme.
 - Saklama/yedekleme süresi ve personel fotoğrafı yönetimi.
-- Ekip üyeleri ve görev sahipleri; [handoffs.md](handoffs.md) rol bazlıdır.
+- Ekip üyeleri ve görev sahipleri [team.md](team.md) belgesinde kesinleşmiştir; teknik teslim noktaları [handoffs.md](handoffs.md) belgesindedir. Git çalışma düzeni için [contributing.md](contributing.md).
 
 ## 10. Teknik kaynaklar
 

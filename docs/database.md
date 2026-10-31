@@ -2,6 +2,8 @@
 
 Durum: Önerilen MSSQL veri modeli. Bu dosya migration çalıştırmaz; SQL kurulum betiği değildir.
 
+Motor ve araç standardı: Microsoft SQL Server 2022 Express (16.x), yönetim için SSMS 22.11.3. Kullanıcının bilgisayarında doğrulanmış yerel kurulum: instance `SQLEXPRESS` (`.\SQLEXPRESS`), Windows Authentication, motor sürümü 16.0.1000.6 RTM. Bu değerler diğer makinelerde doğrulanmış değildir. Uygulama veritabanı henüz oluşturulmamıştır. Ayrıntılar için [development.md](development.md).
+
 ## 1. El çiziminden ilişkisel modele geçiş
 
 | El çizimindeki fikir | Önerilen model | Neden |
