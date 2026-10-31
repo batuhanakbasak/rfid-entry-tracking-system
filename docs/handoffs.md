@@ -1,19 +1,34 @@
 # Handoffs ve Entegrasyon Sözleşmeleri
 
-Durum: Firmware, UI, veritabanı ve iş mantığı geliştiren kişilerin ortak uygulama sözleşmesi. Kişi isimleri bilinmediği için sorumluluklar rol bazında verilmiştir. Bu belge mevcut Arduino çıktısının bu protokole uyduğunu iddia etmez; firmware ve masaüstü birlikte uyarlanmalıdır.
+Durum: Firmware, UI, veritabanı ve iş mantığı geliştiren kişilerin ortak uygulama sözleşmesi. Sorumlu kişiler ve dosya sahipliği [team.md](team.md) belgesinde kesinleşmiştir; bu belge teknik teslim noktalarını ve sözleşmeleri anlatır. Bu belge mevcut Arduino çıktısının bu protokole uyduğunu iddia etmez; firmware ve masaüstü birlikte uyarlanmalıdır.
 
 ## 1. İş paketleri ve teslim noktaları
 
-| Rol / iş paketi | Teslim | Birleştiği arayüz | Tamamlanma kanıtı |
+| Rol / iş paketi (sorumlu) | Teslim | Birleştiği arayüz | Tamamlanma kanıtı |
 |---|---|---|---|
-| Firmware | .ino, pin tablosu, örnek seri çıktı | Protokol v1 | SCAN üretir; RESULT/FINAL ile RGB değiştirir |
+| Firmware (Hüseyin) | .ino, pin tablosu, örnek seri çıktı | Protokol v1 | SCAN üretir; RESULT/FINAL ile RGB değiştirir |
 | Serial entegrasyonu | SerialDeviceService + parser | CardScanned olayı | Parçalı/birleşik satır, kopma, reconnect testi |
-| Database | Sıralı SQL migration, repository | IDataSession / repository metotları | FK, UID UNIQUE, tek açık oturum testi |
+| Database (Hüseyin) | Sıralı SQL migration, repository | IDataSession / repository metotları | FK, UID UNIQUE, tek açık oturum testi |
 | İş mantığı | CardService, AttendanceService, StatisticsService | DTO ve servis arayüzleri | IN/OUT, rollback, idempotency senaryoları |
-| UI | Form dosyaları (LoginForm, DashboardForm, ManagementForm, StatisticsForm, MovementDialog) | Servisler ve sonuç DTO'ları | Sahte servisle gezinme ve pencere akışı |
+| UI (Mehmet Ali: LoginForm, StatisticsForm; Onur Kaan: ManagementForm; Batuhan Akbaşak: DashboardForm, MovementDialog) | Form dosyaları | Servisler ve sonuç DTO'ları | Sahte servisle gezinme ve pencere akışı |
 | Entegrasyon sahibi | Program.cs bağlantıları, uçtan uca test | Tüm katmanlar | Gerçek karttan SQL ve LED'e tam akış |
 
 Program.cs, Contracts/ ve SQL şemasına birer entegrasyon sahibi atanmalı. Aynı Form.Designer.cs dosyasını iki kişi eşzamanlı değiştirmemeli. UI geliştiricileri farklı Form dosyalarını sahiplenebilir.
+
+### Birleşme noktaları
+
+Aşağıdaki akışlar planlanan entegrasyonlardır; kodda henüz uygulanmamıştır.
+
+| Birleşme noktası | İlgili kişiler |
+|---|---|
+| LoginForm → DashboardForm | Mehmet Ali ve Batuhan |
+| DashboardForm → ManagementForm | Batuhan ve Onur Kaan |
+| DashboardForm → StatisticsForm | Batuhan ve Mehmet Ali |
+| DashboardForm → MovementDialog | Batuhan |
+| Ekranların veri gereksinimleri → SQL katmanı | İlgili ekran sahibi ve Hüseyin |
+| Donanım mesajları → Dashboard/MovementDialog | Hüseyin ve Batuhan |
+
+`RfidEntryTracking.csproj`, `Program.cs`, `RfidEntryTracking.slnx`, ortak veri modelleri ve servis sözleşmeleri, SQL şeması ve seri haberleşme sözleşmesindeki değişiklikler ekip koordinasyonu gerektirir. Dal ve PR düzeni için [contributing.md](contributing.md).
 
 ## 2. Ortak DTO ve servis sözleşmesi
 
@@ -171,8 +186,10 @@ RGB mavi hazır/bekleme anlamında önerilmiştir. Donanım ortak katot varsayı
 - Değişen dosyalar:
 - Sağlanan DTO / servis / protokol sürümü:
 - SQL migration sürümü:
+- Yapılan iş / başka ekip üyesinden beklenen veri, metot veya mesaj:
 - Çalıştırılan testler ve gerçek çıktılar:
 - Donanımla doğrulananlar:
+- Ortam ve sürümler (Visual Studio, .NET Framework 4.8, SQL Server, SSMS; [development.md](development.md) ile uyumlu mu / fark varsa):
 - Doğrulanamayanlar / engeller:
 - Diğer modülden beklenenler:
 ```

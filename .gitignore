@@ -3,3 +3,10 @@
 [Oo]bj/
 *.user
 *.suo
+
+# SQL Server yerel dosyaları
+*.mdf
+*.ndf
+*.ldf
+*.bak
+*.trn
