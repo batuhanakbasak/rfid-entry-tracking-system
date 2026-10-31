@@ -72,10 +72,9 @@ RfidEntryTracking/
   Program.cs
   App.config
   Forms/LoginForm.cs
-  Forms/MainForm.cs
-  Controls/DashboardControl.cs
-  Controls/ManagementControl.cs
-  Controls/StatisticsControl.cs
+  Forms/DashboardForm.cs
+  Forms/ManagementForm.cs
+  Forms/StatisticsForm.cs
   Forms/MovementDialog.cs
   Models/
   Contracts/
@@ -91,11 +90,13 @@ docs/handoffs.md
 .gitignore
 ```
 
-Bu ağaç hedef yapıdır; var olan Form1'i taşımadan önce designer ve csproj bağımlılıkları korunmalı. SDK olmayan projede yeni .cs dosyalarının csproj Compile girdilerine eklenmesi gerekir.
+Bu ağaç hedef yapıdır. SDK olmayan projede yeni .cs dosyalarının csproj Compile girdilerine eklenmesi gerekir.
+
+Arayüz iskeleti: Her ana ekran ayrı bir Form sınıfıdır (LoginForm, DashboardForm, ManagementForm, StatisticsForm) ve MovementDialog bağımsız bir Form sınıfıdır. DashboardForm ana ekrandır; ayrı bir MainForm yoktur ve ekranlar UserControl olarak başka bir forma yüklenmez. Beş form `Forms/` altında oluşturulmuştur ve şu anda tamamen boştur. Navigasyon, giriş doğrulaması ve popup açma davranışı henüz uygulanmamıştır. Program.cs uygulamayı LoginForm ile başlatır.
 
 ## 6. Uçtan uca akış
 
-1. Operatör LoginForm üzerinden giriş yapar; MainForm açılır.
+1. Operatör LoginForm üzerinden giriş yapar; DashboardForm açılır.
 2. Dashboard'da COM port ve ofis seçilir, bağlantı kurulur.
 3. Firmware `SCAN` gönderir. Masaüstü önce biçimi ve olay tekrarını kontrol eder.
 4. Kart/personel/ofis yetkisi SQL'den doğrulanır. Tanıma sonucu hem ekrana hem cihaza bildirilir.
@@ -108,7 +109,7 @@ Bu ağaç hedef yapıdır; var olan Form1'i taşımadan önce designer ve csproj
 
 ## 7. Ortak çalışma kuralları
 
-- Tek Composition Root: Program.cs servisleri oluşturur, MainForm'a aktarır.
+- Tek Composition Root: Program.cs servisleri oluşturur, DashboardForm'a aktarır.
 - Bir adet SerialDeviceService uygulama ömrü boyunca portu yönetir.
 - SerialPort.DataReceived bir arka plan iş parçacığında çalışır. UI güncellemeleri BeginInvoke/Invoke ile yapılır; DB işi UI iş parçacığını bloklamaz.
 - Hareket komutları tek kuyrukta sırayla işlenir. MVP'de bir anda yalnızca bir MovementDialog açık olur.

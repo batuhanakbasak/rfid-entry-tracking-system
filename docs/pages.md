@@ -1,21 +1,30 @@
 # Page Yapısı — RFID Entry Tracking System
 
-Durum: El yazısı ekran notlarına göre önerilen WinForms tasarımı. 'Page' kavramı masaüstünde Form veya UserControl olarak uygulanır.
+Durum: El yazısı ekran notlarına göre önerilen WinForms tasarımı. 'Page' kavramı masaüstünde her ana ekran için ayrı bir Form sınıfı olarak uygulanır.
+
+Mevcut durum: Beş form (LoginForm, DashboardForm, ManagementForm, StatisticsForm, MovementDialog) `RfidEntryTracking/Forms/` altında oluşturulmuştur ve şu anda tamamen boştur. Navigasyon, giriş doğrulaması ve popup açma davranışı henüz uygulanmamıştır; aşağıdaki akışlar planlanan kullanımı anlatır.
 
 ## 1. Ekran haritası
 
 ```mermaid
 flowchart TD
-    L["LoginForm"] --> M["MainForm"]
-    M --> D["DashboardControl"]
-    M --> Y["ManagementControl"]
-    M --> S["StatisticsControl"]
+    L["LoginForm"] --> D["DashboardForm"]
+    D --> Y["ManagementForm"]
+    D --> S["StatisticsForm"]
     D --> P["MovementDialog"]
     Y --> C["Kart kayıt modu"]
-    M -->|"Çıkış yap"| L
+    D -->|"Çıkış yap"| L
 ```
 
-MainForm tek ana kabuktur; Dashboard, Management ve Statistics UserControl olarak içerik paneline yüklenir. Port bağlantısı sayfa değişince kapanmaz. MVP'de kart okuma yalnız Dashboard izleme modu veya Management kart kayıt modu açıkken işlenir; Statistics'e geçişte izleme durdurulur ve cihaz PAUSED durumuna alınır.
+| Sınıf | Form başlığı (Text) | Görev |
+|---|---|---|
+| LoginForm | Login | Uygulamaya giriş ekranı |
+| DashboardForm | Dashboard | Ana ekran |
+| ManagementForm | Management | Yönetim ekranı, ayrı pencere |
+| StatisticsForm | Statistics | İstatistik ekranı, ayrı pencere |
+| MovementDialog | Entry / Exit | DashboardForm'dan `ShowDialog(owner)` ile açılacak modal giriş/çıkış popup'ı |
+
+DashboardForm ana ekrandır; ayrı bir MainForm yoktur. Management ve Statistics, UserControl olarak başka bir forma yüklenmez, ayrı Form pencereleridir. Port bağlantısı sayfa değişince kapanmaz. MVP'de kart okuma yalnız Dashboard izleme modu veya Management kart kayıt modu açıkken işlenir; Statistics'e geçişte izleme durdurulur ve cihaz PAUSED durumuna alınır.
 
 ## 2. LoginForm
 
@@ -27,11 +36,11 @@ MainForm tek ana kabuktur; Dashboard, Management ve Statistics UserControl olara
 | Hata alanı | Yanlış kullanıcı/şifre için ortak mesaj |
 | DB durumu | Bağlantı hatası kimlik doğrulama hatasından ayrı gösterilir |
 
-Başarı: AuthSession(AccountId, Username, Role) ile MainForm açılır. Başarısız girişte kullanıcı bilgileri gösterilmez. İlk admin kaydı normal giriş ekranından serbest kayıt ile yapılmaz.
+Başarı: AuthSession(AccountId, Username, Role) ile DashboardForm açılır. Başarısız girişte kullanıcı bilgileri gösterilmez. İlk admin kaydı normal giriş ekranından serbest kayıt ile yapılmaz.
 
 Önerilen roller: Admin = kart/personel/ofis yönetimi ve hareket onayı; Viewer = yalnız Statistics. Dashboard işlemleri Admin içindir. Servisler de aynı yetkiyi denetler.
 
-## 3. DashboardControl
+## 3. DashboardForm
 
 ### Yerleşim
 
@@ -73,7 +82,7 @@ Reddedilen okumalar 'son hareket' tablosuna başarılı hareket gibi eklenmez. A
 - Kayıt devam ederken onay butonları kapanır. Transaction başladıktan sonra pencereyi kapatmak otomatik rollback talebi olarak yorumlanmaz; sonuç beklenir.
 - Aynı anda ikinci pencere açılmaz. Yeni taramaya BUSY dönülür; sonraki deneme yeni olay kimliğiyle yapılır.
 
-## 5. ManagementControl
+## 5. ManagementForm
 
 ### Sekmeler
 
@@ -98,7 +107,7 @@ Hesap yönetimi ve Reader ayarları el çiziminde açıkça yer almıyor; giriş
 
 RowVersion uyuşmazlığında kullanıcıya kaydın başka yerde değiştiği bildirilir; son değişiklik sessizce ezilmez. Kişiyi veya kartı pasifleştirmeden önce açık ziyaret varsa uyarılır; açık ziyaretin kapatılması normal OUT akışıyla yapılır.
 
-## 6. StatisticsControl
+## 6. StatisticsForm
 
 | Kontrol | İçerik |
 |---|---|

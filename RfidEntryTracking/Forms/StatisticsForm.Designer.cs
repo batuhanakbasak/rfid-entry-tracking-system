@@ -1,6 +1,6 @@
 ﻿namespace RfidEntryTracking
 {
-    partial class Form1
+    partial class StatisticsForm
     {
         /// <summary>
         ///Gerekli tasarımcı değişkeni.
@@ -23,18 +23,24 @@
         #region Windows Form Designer üretilen kod
 
         /// <summary>
-        /// Tasarımcı desteği için gerekli metot - bu metodun 
+        /// Tasarımcı desteği için gerekli metot - bu metodun
         ///içeriğini kod düzenleyici ile değiştirmeyin.
         /// </summary>
         private void InitializeComponent()
         {
-            this.components = new System.ComponentModel.Container();
+            this.SuspendLayout();
+            //
+            // StatisticsForm
+            //
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(800, 450);
-            this.Text = "Form1";
+            this.Name = "StatisticsForm";
+            this.Text = "Statistics";
+            this.ResumeLayout(false);
+
         }
 
         #endregion
     }
 }
-

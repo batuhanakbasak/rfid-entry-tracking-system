@@ -10,10 +10,10 @@ Durum: Firmware, UI, veritabanı ve iş mantığı geliştiren kişilerin ortak 
 | Serial entegrasyonu | SerialDeviceService + parser | CardScanned olayı | Parçalı/birleşik satır, kopma, reconnect testi |
 | Database | Sıralı SQL migration, repository | IDataSession / repository metotları | FK, UID UNIQUE, tek açık oturum testi |
 | İş mantığı | CardService, AttendanceService, StatisticsService | DTO ve servis arayüzleri | IN/OUT, rollback, idempotency senaryoları |
-| UI | Form ve UserControl dosyaları | Servisler ve sonuç DTO'ları | Sahte servisle gezinme ve pencere akışı |
+| UI | Form dosyaları (LoginForm, DashboardForm, ManagementForm, StatisticsForm, MovementDialog) | Servisler ve sonuç DTO'ları | Sahte servisle gezinme ve pencere akışı |
 | Entegrasyon sahibi | Program.cs bağlantıları, uçtan uca test | Tüm katmanlar | Gerçek karttan SQL ve LED'e tam akış |
 
-Program.cs, Contracts/ ve SQL şemasına birer entegrasyon sahibi atanmalı. Aynı Form.Designer.cs dosyasını iki kişi eşzamanlı değiştirmemeli. UI geliştiricileri farklı UserControl dosyalarını sahiplenebilir.
+Program.cs, Contracts/ ve SQL şemasına birer entegrasyon sahibi atanmalı. Aynı Form.Designer.cs dosyasını iki kişi eşzamanlı değiştirmemeli. UI geliştiricileri farklı Form dosyalarını sahiplenebilir.
 
 ## 2. Ortak DTO ve servis sözleşmesi
 
