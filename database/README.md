@@ -2,7 +2,17 @@
 
 SQL Server veritabanı kaynaklarının yeri. Sorumlu: Hüseyin.
 
-Durum: Henüz SQL scripti yoktur. Veritabanı, tablo, kullanıcı veya örnek veri oluşturulmamıştır.
+Durum: Başlangıç şema scripti vardır ([schema/001_initial_schema.sql](schema/001_initial_schema.sql)). Örnek veri (seed) ve migration henüz yoktur.
+
+## Veritabanı
+
+| Konu | Değer |
+|---|---|
+| Veritabanı adı | `RfidEntryTracking` |
+| Collation | `Latin1_General_CI_AS` |
+| Oluşturma | Script veritabanını **oluşturmaz**; veritabanı önceden elle açılır ([schema/README.md](schema/README.md)) |
+
+Şema, bu repodaki modelden bilinçli olarak sadeleştirilmiştir. [../docs/database.md](../docs/database.md) daha geniş bir veri modeli önerir; kurulan şema onunla birebir aynı değildir.
 
 ## Teknoloji standardı
 
