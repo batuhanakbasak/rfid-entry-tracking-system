@@ -90,6 +90,8 @@
             this.dgvOffices.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvOffices.Size = new System.Drawing.Size(560, 510);
             this.dgvOffices.TabIndex = 0;
+            this.dgvOffices.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvOffices_CellFormatting);
+            this.dgvOffices.SelectionChanged += new System.EventHandler(this.dgvOffices_SelectionChanged);
             //
             // colOfficeId
             //
@@ -167,6 +169,7 @@
             this.btnOfficeAdd.TabIndex = 3;
             this.btnOfficeAdd.Text = "Ekle";
             this.btnOfficeAdd.UseVisualStyleBackColor = true;
+            this.btnOfficeAdd.Click += new System.EventHandler(this.btnOfficeAdd_Click);
             //
             // btnOfficeSave
             //
@@ -176,6 +179,7 @@
             this.btnOfficeSave.TabIndex = 4;
             this.btnOfficeSave.Text = "Kaydet";
             this.btnOfficeSave.UseVisualStyleBackColor = true;
+            this.btnOfficeSave.Click += new System.EventHandler(this.btnOfficeSave_Click);
             //
             // ManagementForm
             //
@@ -185,6 +189,7 @@
             this.Controls.Add(this.tabManagement);
             this.Name = "ManagementForm";
             this.Text = "Yönetim";
+            this.Load += new System.EventHandler(this.ManagementForm_Load);
             this.tabManagement.ResumeLayout(false);
             this.tabPageOffices.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvOffices)).EndInit();
