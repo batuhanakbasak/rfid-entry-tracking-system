@@ -28,19 +28,185 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.tabManagement = new System.Windows.Forms.TabControl();
+            this.tabPageOffices = new System.Windows.Forms.TabPage();
+            this.dgvOffices = new System.Windows.Forms.DataGridView();
+            this.colOfficeId = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colOfficeName = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colOfficeStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.grpOfficeDetails = new System.Windows.Forms.GroupBox();
+            this.lblOfficeName = new System.Windows.Forms.Label();
+            this.txtOfficeName = new System.Windows.Forms.TextBox();
+            this.chkOfficeActive = new System.Windows.Forms.CheckBox();
+            this.btnOfficeAdd = new System.Windows.Forms.Button();
+            this.btnOfficeSave = new System.Windows.Forms.Button();
+            this.tabManagement.SuspendLayout();
+            this.tabPageOffices.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvOffices)).BeginInit();
+            this.grpOfficeDetails.SuspendLayout();
             this.SuspendLayout();
+            //
+            // tabManagement
+            //
+            this.tabManagement.Controls.Add(this.tabPageOffices);
+            this.tabManagement.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tabManagement.Location = new System.Drawing.Point(0, 0);
+            this.tabManagement.Name = "tabManagement";
+            this.tabManagement.SelectedIndex = 0;
+            this.tabManagement.Size = new System.Drawing.Size(900, 560);
+            this.tabManagement.TabIndex = 0;
+            //
+            // tabPageOffices
+            //
+            this.tabPageOffices.Controls.Add(this.dgvOffices);
+            this.tabPageOffices.Controls.Add(this.grpOfficeDetails);
+            this.tabPageOffices.Location = new System.Drawing.Point(4, 22);
+            this.tabPageOffices.Name = "tabPageOffices";
+            this.tabPageOffices.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPageOffices.Size = new System.Drawing.Size(892, 534);
+            this.tabPageOffices.TabIndex = 0;
+            this.tabPageOffices.Text = "Ofisler";
+            this.tabPageOffices.UseVisualStyleBackColor = true;
+            //
+            // dgvOffices
+            //
+            this.dgvOffices.AllowUserToAddRows = false;
+            this.dgvOffices.AllowUserToDeleteRows = false;
+            this.dgvOffices.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+            | System.Windows.Forms.AnchorStyles.Left)
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.dgvOffices.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvOffices.BackgroundColor = System.Drawing.SystemColors.Window;
+            this.dgvOffices.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvOffices.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colOfficeId,
+            this.colOfficeName,
+            this.colOfficeStatus});
+            this.dgvOffices.Location = new System.Drawing.Point(12, 12);
+            this.dgvOffices.MultiSelect = false;
+            this.dgvOffices.Name = "dgvOffices";
+            this.dgvOffices.ReadOnly = true;
+            this.dgvOffices.RowHeadersVisible = false;
+            this.dgvOffices.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvOffices.Size = new System.Drawing.Size(560, 510);
+            this.dgvOffices.TabIndex = 0;
+            //
+            // colOfficeId
+            //
+            this.colOfficeId.DataPropertyName = "OfficeId";
+            this.colOfficeId.HeaderText = "Id";
+            this.colOfficeId.Name = "colOfficeId";
+            this.colOfficeId.ReadOnly = true;
+            this.colOfficeId.Visible = false;
+            //
+            // colOfficeName
+            //
+            this.colOfficeName.DataPropertyName = "Name";
+            this.colOfficeName.FillWeight = 75F;
+            this.colOfficeName.HeaderText = "Ofis Adı";
+            this.colOfficeName.Name = "colOfficeName";
+            this.colOfficeName.ReadOnly = true;
+            //
+            // colOfficeStatus
+            //
+            this.colOfficeStatus.DataPropertyName = "Status";
+            this.colOfficeStatus.FillWeight = 25F;
+            this.colOfficeStatus.HeaderText = "Durum";
+            this.colOfficeStatus.Name = "colOfficeStatus";
+            this.colOfficeStatus.ReadOnly = true;
+            //
+            // grpOfficeDetails
+            //
+            this.grpOfficeDetails.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.grpOfficeDetails.Controls.Add(this.lblOfficeName);
+            this.grpOfficeDetails.Controls.Add(this.txtOfficeName);
+            this.grpOfficeDetails.Controls.Add(this.chkOfficeActive);
+            this.grpOfficeDetails.Controls.Add(this.btnOfficeAdd);
+            this.grpOfficeDetails.Controls.Add(this.btnOfficeSave);
+            this.grpOfficeDetails.Location = new System.Drawing.Point(584, 12);
+            this.grpOfficeDetails.Name = "grpOfficeDetails";
+            this.grpOfficeDetails.Size = new System.Drawing.Size(296, 170);
+            this.grpOfficeDetails.TabIndex = 1;
+            this.grpOfficeDetails.TabStop = false;
+            this.grpOfficeDetails.Text = "Ofis Bilgileri";
+            //
+            // lblOfficeName
+            //
+            this.lblOfficeName.AutoSize = true;
+            this.lblOfficeName.Location = new System.Drawing.Point(16, 30);
+            this.lblOfficeName.Name = "lblOfficeName";
+            this.lblOfficeName.Size = new System.Drawing.Size(47, 13);
+            this.lblOfficeName.TabIndex = 0;
+            this.lblOfficeName.Text = "Ofis Adı:";
+            //
+            // txtOfficeName
+            //
+            this.txtOfficeName.Location = new System.Drawing.Point(16, 48);
+            this.txtOfficeName.MaxLength = 120;
+            this.txtOfficeName.Name = "txtOfficeName";
+            this.txtOfficeName.Size = new System.Drawing.Size(264, 20);
+            this.txtOfficeName.TabIndex = 1;
+            //
+            // chkOfficeActive
+            //
+            this.chkOfficeActive.AutoSize = true;
+            this.chkOfficeActive.Checked = true;
+            this.chkOfficeActive.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkOfficeActive.Location = new System.Drawing.Point(16, 80);
+            this.chkOfficeActive.Name = "chkOfficeActive";
+            this.chkOfficeActive.Size = new System.Drawing.Size(50, 17);
+            this.chkOfficeActive.TabIndex = 2;
+            this.chkOfficeActive.Text = "Aktif";
+            this.chkOfficeActive.UseVisualStyleBackColor = true;
+            //
+            // btnOfficeAdd
+            //
+            this.btnOfficeAdd.Location = new System.Drawing.Point(16, 116);
+            this.btnOfficeAdd.Name = "btnOfficeAdd";
+            this.btnOfficeAdd.Size = new System.Drawing.Size(126, 32);
+            this.btnOfficeAdd.TabIndex = 3;
+            this.btnOfficeAdd.Text = "Ekle";
+            this.btnOfficeAdd.UseVisualStyleBackColor = true;
+            //
+            // btnOfficeSave
+            //
+            this.btnOfficeSave.Location = new System.Drawing.Point(154, 116);
+            this.btnOfficeSave.Name = "btnOfficeSave";
+            this.btnOfficeSave.Size = new System.Drawing.Size(126, 32);
+            this.btnOfficeSave.TabIndex = 4;
+            this.btnOfficeSave.Text = "Kaydet";
+            this.btnOfficeSave.UseVisualStyleBackColor = true;
             //
             // ManagementForm
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
+            this.ClientSize = new System.Drawing.Size(900, 560);
+            this.Controls.Add(this.tabManagement);
             this.Name = "ManagementForm";
-            this.Text = "Management";
+            this.Text = "Yönetim";
+            this.tabManagement.ResumeLayout(false);
+            this.tabPageOffices.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvOffices)).EndInit();
+            this.grpOfficeDetails.ResumeLayout(false);
+            this.grpOfficeDetails.PerformLayout();
             this.ResumeLayout(false);
 
         }
 
         #endregion
+
+        private System.Windows.Forms.TabControl tabManagement;
+        private System.Windows.Forms.TabPage tabPageOffices;
+        private System.Windows.Forms.DataGridView dgvOffices;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colOfficeId;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colOfficeName;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colOfficeStatus;
+        private System.Windows.Forms.GroupBox grpOfficeDetails;
+        private System.Windows.Forms.Label lblOfficeName;
+        private System.Windows.Forms.TextBox txtOfficeName;
+        private System.Windows.Forms.CheckBox chkOfficeActive;
+        private System.Windows.Forms.Button btnOfficeAdd;
+        private System.Windows.Forms.Button btnOfficeSave;
     }
 }
