@@ -60,6 +60,21 @@ namespace RfidEntryTracking.Data
             }
         }
 
+        public void Delete(int officeId)
+        {
+            using (var connection = Db.OpenConnection())
+            using (var command = new SqlCommand(
+                "DELETE FROM dbo.Offices WHERE OfficeId = @OfficeId", connection))
+            {
+                command.Parameters.Add("@OfficeId", SqlDbType.Int).Value = officeId;
+
+                if (command.ExecuteNonQuery() == 0)
+                {
+                    throw new InvalidOperationException("Ofis bulunamadı. Liste yenilenmiş olabilir.");
+                }
+            }
+        }
+
         private static void AddOfficeParameters(SqlCommand command, string name, bool isActive)
         {
             command.Parameters.Add("@Name", SqlDbType.NVarChar, 120).Value = name;
