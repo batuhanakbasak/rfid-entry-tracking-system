@@ -204,6 +204,7 @@
             this.gridSummary.AllowUserToAddRows = false;
             this.gridSummary.AllowUserToDeleteRows = false;
             this.gridSummary.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.gridSummary.BackgroundColor = System.Drawing.SystemColors.Window;
             this.gridSummary.Dock = System.Windows.Forms.DockStyle.Fill;
             this.gridSummary.Location = new System.Drawing.Point(3, 181);
             this.gridSummary.Name = "gridSummary";
@@ -217,6 +218,7 @@
             this.gridDetails.AllowUserToAddRows = false;
             this.gridDetails.AllowUserToDeleteRows = false;
             this.gridDetails.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.gridDetails.BackgroundColor = System.Drawing.SystemColors.Window;
             this.gridDetails.Dock = System.Windows.Forms.DockStyle.Fill;
             this.gridDetails.Location = new System.Drawing.Point(3, 326);
             this.gridDetails.Name = "gridDetails";

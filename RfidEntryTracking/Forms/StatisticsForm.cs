@@ -170,6 +170,9 @@ namespace RfidEntryTracking
                 })
                 .ToList();
 
+            SetHeaders(gridSummary, "Kişi", "Ofis", "Kapalı Ziyaret", "Toplam Saat", "Açık Ziyaret");
+            SetHeaders(gridDetails, "Kişi", "Ofis", "Giriş", "Çıkış", "Katkı (Saat)");
+
             var perStaff = result.Rows
                 .GroupBy(r => r.DisplayName)
                 .Select(g => new { Name = g.Key, Hours = g.Sum(r => r.TotalHours) })
@@ -185,6 +188,14 @@ namespace RfidEntryTracking
             lblStatus.Text = result.Rows.Count == 0
                 ? "Seçilen aralıkta kayıt bulunamadı."
                 : result.Rows.Count + " satır listelendi.";
+        }
+
+        private static void SetHeaders(DataGridView grid, params string[] headers)
+        {
+            for (var i = 0; i < headers.Length && i < grid.Columns.Count; i++)
+            {
+                grid.Columns[i].HeaderText = headers[i];
+            }
         }
 
         private void btnExport_Click(object sender, EventArgs e)
