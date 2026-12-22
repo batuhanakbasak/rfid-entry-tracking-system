@@ -21,6 +21,18 @@ namespace RfidEntryTracking
 
         public AuthSession Session { get; private set; }
 
+        /// <summary>Keeps the login card centered on the full-screen window.</summary>
+        private void LoginForm_Layout(object sender, LayoutEventArgs e)
+        {
+            pnlCard.Left = (ClientSize.Width - pnlCard.Width) / 2;
+            pnlCard.Top = (ClientSize.Height - pnlCard.Height) / 2;
+        }
+
+        private void chkShowPassword_CheckedChanged(object sender, EventArgs e)
+        {
+            txtPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
+        }
+
         private async void btnLogin_Click(object sender, EventArgs e)
         {
             if (!btnLogin.Enabled)
