@@ -54,7 +54,9 @@
             this.pnlCard.Controls.Add(this.chkShowPassword);
             this.pnlCard.Controls.Add(this.lblError);
             this.pnlCard.Controls.Add(this.btnLogin);
-            this.pnlCard.Location = new System.Drawing.Point(300, 120);
+            this.pnlCard.Controls.Add(this.btnExit);
+            this.pnlCard.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlCard.Location = new System.Drawing.Point(2, 2);
             this.pnlCard.Name = "pnlCard";
             this.pnlCard.Size = new System.Drawing.Size(420, 440);
             this.pnlCard.TabIndex = 0;
@@ -164,20 +166,20 @@
             // btnExit
             //
             this.btnExit.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnExit.BackColor = System.Drawing.Color.FromArgb(40, 52, 76);
+            this.btnExit.BackColor = System.Drawing.Color.White;
             this.btnExit.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnExit.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnExit.FlatAppearance.BorderSize = 0;
             this.btnExit.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(200, 40, 40);
             this.btnExit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnExit.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.btnExit.ForeColor = System.Drawing.Color.White;
-            this.btnExit.Location = new System.Drawing.Point(900, 16);
+            this.btnExit.ForeColor = System.Drawing.Color.Gray;
+            this.btnExit.Location = new System.Drawing.Point(376, 6);
             this.btnExit.Name = "btnExit";
-            this.btnExit.Size = new System.Drawing.Size(84, 34);
+            this.btnExit.Size = new System.Drawing.Size(38, 30);
             this.btnExit.TabIndex = 4;
             this.btnExit.TabStop = false;
-            this.btnExit.Text = "✕  Exit";
+            this.btnExit.Text = "✕";
             this.btnExit.UseVisualStyleBackColor = false;
             //
             // LoginForm
@@ -187,15 +189,17 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(24, 32, 48);
             this.CancelButton = this.btnExit;
-            this.ClientSize = new System.Drawing.Size(1000, 700);
-            this.Controls.Add(this.btnExit);
+            this.ClientSize = new System.Drawing.Size(424, 444);
             this.Controls.Add(this.pnlCard);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
+            this.MaximizeBox = false;
+            this.Padding = new System.Windows.Forms.Padding(2);
             this.Name = "LoginForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Login";
-            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
-            this.Layout += new System.Windows.Forms.LayoutEventHandler(this.LoginForm_Layout);
+            this.pnlCard.MouseDown += new System.Windows.Forms.MouseEventHandler(this.DragWindow_MouseDown);
+            this.lblTitle.MouseDown += new System.Windows.Forms.MouseEventHandler(this.DragWindow_MouseDown);
+            this.lblSubtitle.MouseDown += new System.Windows.Forms.MouseEventHandler(this.DragWindow_MouseDown);
             this.pnlCard.ResumeLayout(false);
             this.pnlCard.PerformLayout();
             this.ResumeLayout(false);

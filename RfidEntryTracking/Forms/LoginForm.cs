@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using RfidEntryTracking.Auth;
 
@@ -21,11 +22,23 @@ namespace RfidEntryTracking
 
         public AuthSession Session { get; private set; }
 
-        /// <summary>Keeps the login card centered on the full-screen window.</summary>
-        private void LoginForm_Layout(object sender, LayoutEventArgs e)
+        [DllImport("user32.dll")]
+        private static extern bool ReleaseCapture();
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, int lParam);
+
+        private const int WM_NCLBUTTONDOWN = 0xA1;
+        private const int HTCAPTION = 0x2;
+
+        /// <summary>The window has no title bar, so the card itself can be dragged to move it.</summary>
+        private void DragWindow_MouseDown(object sender, MouseEventArgs e)
         {
-            pnlCard.Left = (ClientSize.Width - pnlCard.Width) / 2;
-            pnlCard.Top = (ClientSize.Height - pnlCard.Height) / 2;
+            if (e.Button == MouseButtons.Left)
+            {
+                ReleaseCapture();
+                SendMessage(Handle, WM_NCLBUTTONDOWN, HTCAPTION, 0);
+            }
         }
 
         private void chkShowPassword_CheckedChanged(object sender, EventArgs e)
