@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
@@ -14,6 +15,12 @@ namespace RfidEntryTracking
         private readonly StatisticsService _statisticsService;
         private readonly ExportService _exportService;
         private readonly OfficeRepository _offices = new OfficeRepository();
+
+        private static readonly Color[] PieColors =
+        {
+            Color.FromArgb(255, 152, 0), Color.FromArgb(30, 144, 255), Color.FromArgb(186, 85, 211),
+            Color.FromArgb(50, 180, 70), Color.FromArgb(240, 190, 0), Color.FromArgb(225, 50, 50)
+        };
 
         private StatisticsResult _lastResult;
         private StatisticsFilter _lastFilter;
@@ -50,6 +57,24 @@ namespace RfidEntryTracking
             series.IsValueShownAsLabel = true;
             series.LabelFormat = "0.00";
             chartHours.Legends.Clear();
+
+            ConfigurePie();
+        }
+
+        private void ConfigurePie()
+        {
+            var area = chartPie.ChartAreas[0];
+            area.Area3DStyle.Enable3D = true;
+            area.Area3DStyle.Inclination = 40;
+            area.Area3DStyle.Rotation = 20;
+
+            var series = chartPie.Series[0];
+            series.ChartType = SeriesChartType.Pie;
+            series.IsValueShownAsLabel = true;
+            series.Label = "#PERCENT{P0}";
+            series["PieLabelStyle"] = "Inside";
+            series["PieStartAngle"] = "270";
+            chartPie.Titles.Add("Kişi başına saat dağılımı");
         }
 
         /// <summary>Varsayılan aralık: önceki takvim haftası (Pazartesi - Pazar).</summary>
@@ -184,6 +209,21 @@ namespace RfidEntryTracking
                 chartHours.Series[0].Points.AddXY(item.Name, Math.Round(item.Hours, 2));
             }
 
+            var totalHours = perStaff.Sum(p => p.Hours);
+            chartPie.Series[0].Points.Clear();
+            foreach (var item in perStaff.Where(p => p.Hours > 0))
+            {
+                var hours = Math.Round(item.Hours, 2);
+                var index = chartPie.Series[0].Points.AddXY(item.Name, hours);
+                var point = chartPie.Series[0].Points[index];
+                point.Color = PieColors[index % PieColors.Length];
+                point.LegendText = item.Name + " (" + hours.ToString("0.00", CultureInfo.CurrentCulture) + " sa)";
+                point.Label = "%" + (item.Hours / totalHours * 100).ToString("0", CultureInfo.CurrentCulture);
+                point.LabelForeColor = Color.White;
+                point.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+                point["Exploded"] = "true";
+            }
+
             btnExport.Enabled = result.Rows.Count > 0;
             lblStatus.Text = result.Rows.Count == 0
                 ? "Seçilen aralıkta kayıt bulunamadı."
@@ -195,6 +235,17 @@ namespace RfidEntryTracking
             for (var i = 0; i < headers.Length && i < grid.Columns.Count; i++)
             {
                 grid.Columns[i].HeaderText = headers[i];
+            }
+        }
+
+        /// <summary>Önceki ekrana (Dashboard) döner: istatistik penceresi kapanır, sahibi öne gelir.</summary>
+        private void btnBack_Click(object sender, EventArgs e)
+        {
+            var previous = Owner;
+            Close();
+            if (previous != null)
+            {
+                previous.Activate();
             }
         }
 

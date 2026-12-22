@@ -30,6 +30,12 @@
         {
             System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea1 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
             System.Windows.Forms.DataVisualization.Charting.Series series1 = new System.Windows.Forms.DataVisualization.Charting.Series();
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea2 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Legend legend2 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+            System.Windows.Forms.DataVisualization.Charting.Series series2 = new System.Windows.Forms.DataVisualization.Charting.Series();
+            this.btnBack = new System.Windows.Forms.Button();
+            this.layoutCharts = new System.Windows.Forms.TableLayoutPanel();
+            this.chartPie = new System.Windows.Forms.DataVisualization.Charting.Chart();
             this.pnlFilters = new System.Windows.Forms.Panel();
             this.lblStart = new System.Windows.Forms.Label();
             this.dtpStart = new System.Windows.Forms.DateTimePicker();
@@ -48,6 +54,8 @@
             this.gridDetails = new System.Windows.Forms.DataGridView();
             this.pnlFilters.SuspendLayout();
             this.layoutMain.SuspendLayout();
+            this.layoutCharts.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.chartPie)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.chartHours)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridSummary)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridDetails)).BeginInit();
@@ -65,6 +73,7 @@
             this.pnlFilters.Controls.Add(this.cboStaff);
             this.pnlFilters.Controls.Add(this.btnRefresh);
             this.pnlFilters.Controls.Add(this.btnExport);
+            this.pnlFilters.Controls.Add(this.btnBack);
             this.pnlFilters.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlFilters.Location = new System.Drawing.Point(0, 0);
             this.pnlFilters.Name = "pnlFilters";
@@ -160,6 +169,17 @@
             this.btnExport.UseVisualStyleBackColor = true;
             this.btnExport.Click += new System.EventHandler(this.btnExport_Click);
             //
+            // btnBack
+            //
+            this.btnBack.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnBack.Location = new System.Drawing.Point(880, 27);
+            this.btnBack.Name = "btnBack";
+            this.btnBack.Size = new System.Drawing.Size(92, 27);
+            this.btnBack.TabIndex = 10;
+            this.btnBack.Text = "← Geri";
+            this.btnBack.UseVisualStyleBackColor = true;
+            this.btnBack.Click += new System.EventHandler(this.btnBack_Click);
+            //
             // lblStatus
             //
             this.lblStatus.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -173,7 +193,7 @@
             //
             this.layoutMain.ColumnCount = 1;
             this.layoutMain.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.layoutMain.Controls.Add(this.chartHours, 0, 0);
+            this.layoutMain.Controls.Add(this.layoutCharts, 0, 0);
             this.layoutMain.Controls.Add(this.gridSummary, 0, 1);
             this.layoutMain.Controls.Add(this.gridDetails, 0, 2);
             this.layoutMain.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -185,6 +205,38 @@
             this.layoutMain.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 31F));
             this.layoutMain.Size = new System.Drawing.Size(984, 469);
             this.layoutMain.TabIndex = 1;
+            //
+            // layoutCharts
+            //
+            this.layoutCharts.ColumnCount = 2;
+            this.layoutCharts.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 55F));
+            this.layoutCharts.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 45F));
+            this.layoutCharts.Controls.Add(this.chartHours, 0, 0);
+            this.layoutCharts.Controls.Add(this.chartPie, 1, 0);
+            this.layoutCharts.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.layoutCharts.Location = new System.Drawing.Point(3, 3);
+            this.layoutCharts.Margin = new System.Windows.Forms.Padding(3, 3, 3, 0);
+            this.layoutCharts.Name = "layoutCharts";
+            this.layoutCharts.RowCount = 1;
+            this.layoutCharts.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.layoutCharts.Size = new System.Drawing.Size(978, 175);
+            this.layoutCharts.TabIndex = 0;
+            //
+            // chartPie
+            //
+            chartArea2.Name = "ChartArea1";
+            this.chartPie.ChartAreas.Add(chartArea2);
+            this.chartPie.Dock = System.Windows.Forms.DockStyle.Fill;
+            legend2.Name = "Legend1";
+            this.chartPie.Legends.Add(legend2);
+            this.chartPie.Location = new System.Drawing.Point(540, 3);
+            this.chartPie.Name = "chartPie";
+            series2.ChartArea = "ChartArea1";
+            series2.Legend = "Legend1";
+            series2.Name = "Dağılım";
+            this.chartPie.Series.Add(series2);
+            this.chartPie.Size = new System.Drawing.Size(435, 169);
+            this.chartPie.TabIndex = 1;
             //
             // chartHours
             //
@@ -235,13 +287,15 @@
             this.Controls.Add(this.layoutMain);
             this.Controls.Add(this.lblStatus);
             this.Controls.Add(this.pnlFilters);
-            this.MinimumSize = new System.Drawing.Size(800, 500);
+            this.MinimumSize = new System.Drawing.Size(1000, 600);
             this.Name = "StatisticsForm";
             this.Text = "Statistics";
             this.Load += new System.EventHandler(this.StatisticsForm_Load);
             this.pnlFilters.ResumeLayout(false);
             this.pnlFilters.PerformLayout();
             this.layoutMain.ResumeLayout(false);
+            this.layoutCharts.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.chartPie)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.chartHours)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridSummary)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridDetails)).EndInit();
@@ -265,6 +319,9 @@
         private System.Windows.Forms.Label lblStatus;
         private System.Windows.Forms.TableLayoutPanel layoutMain;
         private System.Windows.Forms.DataVisualization.Charting.Chart chartHours;
+        private System.Windows.Forms.DataVisualization.Charting.Chart chartPie;
+        private System.Windows.Forms.TableLayoutPanel layoutCharts;
+        private System.Windows.Forms.Button btnBack;
         private System.Windows.Forms.DataGridView gridSummary;
         private System.Windows.Forms.DataGridView gridDetails;
     }
