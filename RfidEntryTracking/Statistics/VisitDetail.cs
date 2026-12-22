@@ -10,7 +10,7 @@ namespace RfidEntryTracking.Statistics
         public DateTime EnteredAtUtc { get; set; }
         public DateTime? LeftAtUtc { get; set; }
 
-        /// <summary>Kapanmış ziyaretin aralığa katkısı; açık ziyaret için 0.</summary>
+        /// <summary>Contribution of a closed visit to the range; 0 for an open visit.</summary>
         public long ContributionSeconds { get; set; }
 
         public bool IsOpen

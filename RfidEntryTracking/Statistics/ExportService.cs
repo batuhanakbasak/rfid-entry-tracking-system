@@ -44,7 +44,7 @@ namespace RfidEntryTracking.Statistics
             return sb.ToString();
         }
 
-        /// <summary>ISO 8601, UTC (Z son eki zaman dilimini belirtir).</summary>
+        /// <summary>ISO 8601, UTC (the Z suffix marks the time zone).</summary>
         private static string FormatUtc(DateTime utc)
         {
             return DateTime.SpecifyKind(utc, DateTimeKind.Utc)
@@ -52,8 +52,8 @@ namespace RfidEntryTracking.Statistics
         }
 
         /// <summary>
-        /// =, +, -, @ (ve sekme/CR) ile başlayan metin tablo programında formül sayılmasın diye
-        /// başına tek tırnak konur; ardından RFC 4180 kurallarıyla tırnaklanır.
+        /// Text starting with =, +, -, @ (or tab/CR) would be read as a formula by spreadsheet
+        /// programs, so a single quote is prepended; the value is then quoted per RFC 4180.
         /// </summary>
         public static string Escape(string value)
         {

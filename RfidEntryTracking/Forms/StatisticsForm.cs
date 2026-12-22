@@ -50,7 +50,7 @@ namespace RfidEntryTracking
             var area = chartHours.ChartAreas[0];
             area.AxisX.Interval = 1;
             area.AxisX.MajorGrid.Enabled = false;
-            area.AxisY.Title = "Saat";
+            area.AxisY.Title = "Hours";
 
             var series = chartHours.Series[0];
             series.ChartType = SeriesChartType.Column;
@@ -74,10 +74,10 @@ namespace RfidEntryTracking
             series.Label = "#PERCENT{P0}";
             series["PieLabelStyle"] = "Inside";
             series["PieStartAngle"] = "270";
-            chartPie.Titles.Add("Kişi başına saat dağılımı");
+            chartPie.Titles.Add("Hours per person");
         }
 
-        /// <summary>Varsayılan aralık: önceki takvim haftası (Pazartesi - Pazar).</summary>
+        /// <summary>Default range: previous calendar week (Monday - Sunday).</summary>
         private void SetDefaultRange()
         {
             var today = DateTime.Today;
@@ -95,8 +95,8 @@ namespace RfidEntryTracking
                 var offices = await System.Threading.Tasks.Task.Run(() => _offices.GetAll());
                 var staff = await _statisticsService.GetStaffOptionsAsync();
 
-                offices.Insert(0, new Office { OfficeId = 0, Name = "Tüm ofisler" });
-                staff.Insert(0, new StaffOption { StaffId = 0, DisplayName = "Tüm kişiler" });
+                offices.Insert(0, new Office { OfficeId = 0, Name = "All offices" });
+                staff.Insert(0, new StaffOption { StaffId = 0, DisplayName = "All people" });
 
                 cboOffice.DisplayMember = "Name";
                 cboOffice.ValueMember = "OfficeId";
@@ -153,7 +153,7 @@ namespace RfidEntryTracking
 
             if (endLocal < startLocal)
             {
-                lblStatus.Text = "Bitiş tarihi başlangıç tarihinden önce olamaz.";
+                lblStatus.Text = "The end date cannot be before the start date.";
                 return null;
             }
 
@@ -174,29 +174,29 @@ namespace RfidEntryTracking
             gridSummary.DataSource = result.Rows
                 .Select(r => new
                 {
-                    Kişi = r.DisplayName,
-                    Ofis = r.OfficeName,
-                    KapalıZiyaret = r.ClosedVisitCount,
-                    ToplamSaat = r.TotalHours.ToString("0.00", CultureInfo.CurrentCulture),
-                    AçıkZiyaret = r.OpenVisitCount
+                    Person = r.DisplayName,
+                    Office = r.OfficeName,
+                    ClosedVisits = r.ClosedVisitCount,
+                    TotalHours = r.TotalHours.ToString("0.00", CultureInfo.CurrentCulture),
+                    OpenVisits = r.OpenVisitCount
                 })
                 .ToList();
 
             gridDetails.DataSource = result.Details
                 .Select(d => new
                 {
-                    Kişi = d.DisplayName,
-                    Ofis = d.OfficeName,
-                    Giriş = d.EnteredAtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture),
-                    Çıkış = d.LeftAtUtc.HasValue
+                    Person = d.DisplayName,
+                    Office = d.OfficeName,
+                    Entry = d.EnteredAtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture),
+                    Exit = d.LeftAtUtc.HasValue
                         ? d.LeftAtUtc.Value.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)
-                        : "İçeride",
-                    KatkıSaat = (d.ContributionSeconds / 3600.0).ToString("0.00", CultureInfo.CurrentCulture)
+                        : "Inside",
+                    Hours = (d.ContributionSeconds / 3600.0).ToString("0.00", CultureInfo.CurrentCulture)
                 })
                 .ToList();
 
-            SetHeaders(gridSummary, "Kişi", "Ofis", "Kapalı Ziyaret", "Toplam Saat", "Açık Ziyaret");
-            SetHeaders(gridDetails, "Kişi", "Ofis", "Giriş", "Çıkış", "Katkı (Saat)");
+            SetHeaders(gridSummary, "Person", "Office", "Closed Visits", "Total Hours", "Open Visits");
+            SetHeaders(gridDetails, "Person", "Office", "Entry", "Exit", "Hours in Range");
 
             var perStaff = result.Rows
                 .GroupBy(r => r.DisplayName)
@@ -217,7 +217,7 @@ namespace RfidEntryTracking
                 var index = chartPie.Series[0].Points.AddXY(item.Name, hours);
                 var point = chartPie.Series[0].Points[index];
                 point.Color = PieColors[index % PieColors.Length];
-                point.LegendText = item.Name + " (" + hours.ToString("0.00", CultureInfo.CurrentCulture) + " sa)";
+                point.LegendText = item.Name + " (" + hours.ToString("0.00", CultureInfo.CurrentCulture) + " h)";
                 point.Label = "%" + (item.Hours / totalHours * 100).ToString("0", CultureInfo.CurrentCulture);
                 point.LabelForeColor = Color.White;
                 point.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -226,8 +226,8 @@ namespace RfidEntryTracking
 
             btnExport.Enabled = result.Rows.Count > 0;
             lblStatus.Text = result.Rows.Count == 0
-                ? "Seçilen aralıkta kayıt bulunamadı."
-                : result.Rows.Count + " satır listelendi.";
+                ? "No records found in the selected range."
+                : result.Rows.Count + " rows listed.";
         }
 
         private static void SetHeaders(DataGridView grid, params string[] headers)
@@ -238,7 +238,7 @@ namespace RfidEntryTracking
             }
         }
 
-        /// <summary>Önceki ekrana (Dashboard) döner: istatistik penceresi kapanır, sahibi öne gelir.</summary>
+        /// <summary>Returns to the previous screen (Dashboard): closes this window and activates its owner.</summary>
         private void btnBack_Click(object sender, EventArgs e)
         {
             var previous = Owner;
@@ -264,7 +264,7 @@ namespace RfidEntryTracking
             using (var dialog = new SaveFileDialog())
             {
                 dialog.Filter = "CSV (*.csv)|*.csv";
-                dialog.FileName = "istatistik_" + DateTime.Today.ToString("yyyyMMdd", CultureInfo.InvariantCulture) + ".csv";
+                dialog.FileName = "statistics_" + DateTime.Today.ToString("yyyyMMdd", CultureInfo.InvariantCulture) + ".csv";
 
                 if (dialog.ShowDialog(this) != DialogResult.OK)
                 {
@@ -273,13 +273,13 @@ namespace RfidEntryTracking
 
                 try
                 {
-                    // Ekrandaki sonuçla aynı veri yazılır; yeniden sorgu veya yeniden hesap yapılmaz.
+                    // Writes the same data that is on screen; no new query or recalculation.
                     await _exportService.WriteCsvAsync(_lastResult.Rows, _lastFilter, dialog.FileName);
-                    lblStatus.Text = "CSV kaydedildi: " + dialog.FileName;
+                    lblStatus.Text = "CSV saved: " + dialog.FileName;
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, "CSV yazılamadı: " + ex.Message, "Hata",
+                    MessageBox.Show(this, "Could not write the CSV file: " + ex.Message, "Error",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
@@ -294,7 +294,7 @@ namespace RfidEntryTracking
 
         private void ShowDatabaseError(Exception ex)
         {
-            lblStatus.Text = "Veritabanı hatası: " + ex.Message;
+            lblStatus.Text = "Database error: " + ex.Message;
         }
     }
 }

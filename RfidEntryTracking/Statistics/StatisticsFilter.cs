@@ -7,10 +7,10 @@ namespace RfidEntryTracking.Statistics
         public int? OfficeId { get; set; }
         public int? StaffId { get; set; }
 
-        /// <summary>Aralık başlangıcı (dahil), UTC.</summary>
+        /// <summary>Range start (inclusive), UTC.</summary>
         public DateTime StartUtc { get; set; }
 
-        /// <summary>Aralık sonu (hariç), UTC.</summary>
+        /// <summary>Range end (exclusive), UTC.</summary>
         public DateTime EndUtc { get; set; }
     }
 }

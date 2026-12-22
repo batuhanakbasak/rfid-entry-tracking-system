@@ -87,7 +87,7 @@
             this.lblStart.Name = "lblStart";
             this.lblStart.Size = new System.Drawing.Size(57, 13);
             this.lblStart.TabIndex = 0;
-            this.lblStart.Text = "Başlangıç";
+            this.lblStart.Text = "Start";
             //
             // dtpStart
             //
@@ -104,7 +104,7 @@
             this.lblEnd.Name = "lblEnd";
             this.lblEnd.Size = new System.Drawing.Size(31, 13);
             this.lblEnd.TabIndex = 2;
-            this.lblEnd.Text = "Bitiş";
+            this.lblEnd.Text = "End";
             //
             // dtpEnd
             //
@@ -121,7 +121,7 @@
             this.lblOffice.Name = "lblOffice";
             this.lblOffice.Size = new System.Drawing.Size(24, 13);
             this.lblOffice.TabIndex = 4;
-            this.lblOffice.Text = "Ofis";
+            this.lblOffice.Text = "Office";
             //
             // cboOffice
             //
@@ -138,7 +138,7 @@
             this.lblStaff.Name = "lblStaff";
             this.lblStaff.Size = new System.Drawing.Size(26, 13);
             this.lblStaff.TabIndex = 6;
-            this.lblStaff.Text = "Kişi";
+            this.lblStaff.Text = "Person";
             //
             // cboStaff
             //
@@ -154,7 +154,7 @@
             this.btnRefresh.Name = "btnRefresh";
             this.btnRefresh.Size = new System.Drawing.Size(100, 27);
             this.btnRefresh.TabIndex = 8;
-            this.btnRefresh.Text = "Listele";
+            this.btnRefresh.Text = "Refresh";
             this.btnRefresh.UseVisualStyleBackColor = true;
             this.btnRefresh.Click += new System.EventHandler(this.btnRefresh_Click);
             //
@@ -165,7 +165,7 @@
             this.btnExport.Name = "btnExport";
             this.btnExport.Size = new System.Drawing.Size(100, 27);
             this.btnExport.TabIndex = 9;
-            this.btnExport.Text = "CSV Aktar";
+            this.btnExport.Text = "Export CSV";
             this.btnExport.UseVisualStyleBackColor = true;
             this.btnExport.Click += new System.EventHandler(this.btnExport_Click);
             //
@@ -176,7 +176,7 @@
             this.btnBack.Name = "btnBack";
             this.btnBack.Size = new System.Drawing.Size(92, 27);
             this.btnBack.TabIndex = 10;
-            this.btnBack.Text = "← Geri";
+            this.btnBack.Text = "← Back";
             this.btnBack.UseVisualStyleBackColor = true;
             this.btnBack.Click += new System.EventHandler(this.btnBack_Click);
             //
@@ -233,7 +233,7 @@
             this.chartPie.Name = "chartPie";
             series2.ChartArea = "ChartArea1";
             series2.Legend = "Legend1";
-            series2.Name = "Dağılım";
+            series2.Name = "Distribution";
             this.chartPie.Series.Add(series2);
             this.chartPie.Size = new System.Drawing.Size(435, 169);
             this.chartPie.TabIndex = 1;

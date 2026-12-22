@@ -7,7 +7,7 @@ namespace RfidEntryTracking.Data
 {
     public class StatisticsRepository
     {
-        /// <summary>Aralıkla kesişen tüm ziyaretleri (açık olanlar dahil) döndürür.</summary>
+        /// <summary>Returns every visit overlapping the range, including open visits.</summary>
         public List<VisitRecord> GetVisits(StatisticsFilter filter)
         {
             var visits = new List<VisitRecord>();

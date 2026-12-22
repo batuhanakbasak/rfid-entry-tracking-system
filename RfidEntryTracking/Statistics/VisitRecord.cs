@@ -2,7 +2,7 @@ using System;
 
 namespace RfidEntryTracking.Statistics
 {
-    /// <summary>dbo.Attendance satırı ve ilişkili ad bilgileri.</summary>
+    /// <summary>A dbo.Attendance row with the related names.</summary>
     public class VisitRecord
     {
         public long AttendanceId { get; set; }

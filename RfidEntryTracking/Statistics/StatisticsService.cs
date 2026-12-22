@@ -29,7 +29,7 @@ namespace RfidEntryTracking.Statistics
 
             if (filter.EndUtc <= filter.StartUtc)
             {
-                throw new ArgumentException("Bitiş tarihi başlangıçtan sonra olmalıdır.", "filter");
+                throw new ArgumentException("The end must be after the start.", "filter");
             }
 
             return Task.Run(() => Calculate(_repository.GetVisits(filter), filter));
@@ -41,8 +41,8 @@ namespace RfidEntryTracking.Statistics
         }
 
         /// <summary>
-        /// Grafik, tablolar ve CSV bu metodun tek sonucunu kullanır. Kapanmış ziyaretin süresi
-        /// [StartUtc, EndUtc) aralığına kırpılır; açık ziyaretler yalnız sayılır, süreye katılmaz.
+        /// Charts, tables and CSV all use the single result of this method. A closed visit is
+        /// clipped to [StartUtc, EndUtc); open visits are only counted, not added to the time.
         /// </summary>
         public static StatisticsResult Calculate(IEnumerable<VisitRecord> visits, StatisticsFilter filter)
         {

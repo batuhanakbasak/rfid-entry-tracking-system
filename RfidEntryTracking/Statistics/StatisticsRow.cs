@@ -8,7 +8,7 @@ namespace RfidEntryTracking.Statistics
         public string OfficeName { get; set; }
         public int ClosedVisitCount { get; set; }
 
-        /// <summary>Yalnız kapanmış ziyaretlerin aralığa kesişen süresi.</summary>
+        /// <summary>Time of closed visits that falls inside the range.</summary>
         public long TotalSeconds { get; set; }
 
         public int OpenVisitCount { get; set; }
