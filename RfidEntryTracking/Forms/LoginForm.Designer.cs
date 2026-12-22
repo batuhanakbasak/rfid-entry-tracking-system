@@ -206,6 +206,7 @@
             this.Padding = new System.Windows.Forms.Padding(2);
             this.Name = "LoginForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            this.TopMost = true;
             this.Text = "Login";
             this.pnlCard.MouseDown += new System.Windows.Forms.MouseEventHandler(this.DragWindow_MouseDown);
             this.lblTitle.MouseDown += new System.Windows.Forms.MouseEventHandler(this.DragWindow_MouseDown);

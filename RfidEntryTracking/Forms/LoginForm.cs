@@ -22,6 +22,14 @@ namespace RfidEntryTracking
 
         public AuthSession Session { get; private set; }
 
+        /// <summary>Gives the window focus and puts the cursor in the username box, even when launched from another app.</summary>
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            Activate();
+            txtUsername.Focus();
+        }
+
         [DllImport("user32.dll")]
         private static extern bool ReleaseCapture();
 
