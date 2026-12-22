@@ -35,7 +35,8 @@
             this.txtUsername = new System.Windows.Forms.TextBox();
             this.lblPassword = new System.Windows.Forms.Label();
             this.txtPassword = new System.Windows.Forms.TextBox();
-            this.btnShowPassword = new System.Windows.Forms.Button();
+            this.chkShowPassword = new System.Windows.Forms.CheckBox();
+            this.lblShowPassword = new System.Windows.Forms.Label();
             this.lblError = new System.Windows.Forms.Label();
             this.btnLogin = new System.Windows.Forms.Button();
             this.btnExit = new System.Windows.Forms.Button();
@@ -51,7 +52,8 @@
             this.pnlCard.Controls.Add(this.txtUsername);
             this.pnlCard.Controls.Add(this.lblPassword);
             this.pnlCard.Controls.Add(this.txtPassword);
-            this.pnlCard.Controls.Add(this.btnShowPassword);
+            this.pnlCard.Controls.Add(this.chkShowPassword);
+            this.pnlCard.Controls.Add(this.lblShowPassword);
             this.pnlCard.Controls.Add(this.lblError);
             this.pnlCard.Controls.Add(this.btnLogin);
             this.pnlCard.Controls.Add(this.btnExit);
@@ -123,24 +125,27 @@
             this.txtPassword.TabIndex = 1;
             this.txtPassword.UseSystemPasswordChar = true;
             //
-            // btnShowPassword
+            // chkShowPassword
             //
-            this.btnShowPassword.BackColor = System.Drawing.Color.White;
-            this.btnShowPassword.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnShowPassword.FlatAppearance.BorderSize = 0;
-            this.btnShowPassword.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(235, 242, 255);
-            this.btnShowPassword.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnShowPassword.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.btnShowPassword.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
-            this.btnShowPassword.Location = new System.Drawing.Point(44, 260);
-            this.btnShowPassword.Name = "btnShowPassword";
-            this.btnShowPassword.Size = new System.Drawing.Size(130, 26);
-            this.btnShowPassword.TabIndex = 2;
-            this.btnShowPassword.TabStop = false;
-            this.btnShowPassword.Text = "Show password";
-            this.btnShowPassword.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnShowPassword.UseVisualStyleBackColor = false;
-            this.btnShowPassword.Click += new System.EventHandler(this.btnShowPassword_Click);
+            this.chkShowPassword.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.chkShowPassword.Location = new System.Drawing.Point(46, 266);
+            this.chkShowPassword.Name = "chkShowPassword";
+            this.chkShowPassword.Size = new System.Drawing.Size(16, 16);
+            this.chkShowPassword.TabIndex = 2;
+            this.chkShowPassword.TabStop = false;
+            this.chkShowPassword.UseVisualStyleBackColor = true;
+            this.chkShowPassword.CheckedChanged += new System.EventHandler(this.chkShowPassword_CheckedChanged);
+            //
+            // lblShowPassword
+            //
+            this.lblShowPassword.AutoSize = true;
+            this.lblShowPassword.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblShowPassword.ForeColor = System.Drawing.Color.FromArgb(60, 70, 90);
+            this.lblShowPassword.Location = new System.Drawing.Point(66, 265);
+            this.lblShowPassword.Name = "lblShowPassword";
+            this.lblShowPassword.Size = new System.Drawing.Size(88, 15);
+            this.lblShowPassword.TabIndex = 8;
+            this.lblShowPassword.Text = "Show password";
             //
             // lblError
             //
@@ -220,7 +225,8 @@
         private System.Windows.Forms.TextBox txtUsername;
         private System.Windows.Forms.Label lblPassword;
         private System.Windows.Forms.TextBox txtPassword;
-        private System.Windows.Forms.Button btnShowPassword;
+        private System.Windows.Forms.CheckBox chkShowPassword;
+        private System.Windows.Forms.Label lblShowPassword;
         private System.Windows.Forms.Label lblError;
         private System.Windows.Forms.Button btnLogin;
         private System.Windows.Forms.Button btnExit;

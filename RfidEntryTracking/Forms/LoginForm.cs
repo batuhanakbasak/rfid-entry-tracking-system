@@ -41,12 +41,10 @@ namespace RfidEntryTracking
             }
         }
 
-        /// <summary>Toggles between masked and visible password text.</summary>
-        private void btnShowPassword_Click(object sender, EventArgs e)
+        /// <summary>The password is masked until the box is ticked; the label next to it is not clickable.</summary>
+        private void chkShowPassword_CheckedChanged(object sender, EventArgs e)
         {
-            var show = txtPassword.UseSystemPasswordChar;
-            txtPassword.UseSystemPasswordChar = !show;
-            btnShowPassword.Text = show ? "Hide password" : "Show password";
+            txtPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
             txtPassword.Focus();
             txtPassword.SelectionStart = txtPassword.TextLength;
         }
