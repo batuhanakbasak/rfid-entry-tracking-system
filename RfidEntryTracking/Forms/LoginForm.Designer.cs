@@ -45,7 +45,7 @@
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(150, 25);
             this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "RFID Giriş Takip";
+            this.lblTitle.Text = "RFID Entry Tracking";
             //
             // lblUsername
             //
@@ -54,7 +54,7 @@
             this.lblUsername.Name = "lblUsername";
             this.lblUsername.Size = new System.Drawing.Size(66, 13);
             this.lblUsername.TabIndex = 1;
-            this.lblUsername.Text = "Kullanıcı adı";
+            this.lblUsername.Text = "Username";
             //
             // txtUsername
             //
@@ -71,7 +71,7 @@
             this.lblPassword.Name = "lblPassword";
             this.lblPassword.Size = new System.Drawing.Size(32, 13);
             this.lblPassword.TabIndex = 3;
-            this.lblPassword.Text = "Şifre";
+            this.lblPassword.Text = "Password";
             //
             // txtPassword
             //
@@ -95,7 +95,7 @@
             this.btnLogin.Name = "btnLogin";
             this.btnLogin.Size = new System.Drawing.Size(280, 30);
             this.btnLogin.TabIndex = 6;
-            this.btnLogin.Text = "Giriş";
+            this.btnLogin.Text = "Log in";
             this.btnLogin.UseVisualStyleBackColor = true;
             this.btnLogin.Click += new System.EventHandler(this.btnLogin_Click);
             //

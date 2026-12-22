@@ -7,7 +7,7 @@ namespace RfidEntryTracking.Auth
 {
     public class AuthService
     {
-        // Kullanıcı bulunamadığında da aynı maliyetli hash çalışsın diye kullanılır.
+        // Used so an unknown username costs the same hashing time as a known one.
         private static readonly byte[] DummySalt = new byte[16];
         private const int DummyIterations = 600000;
 
@@ -61,7 +61,7 @@ namespace RfidEntryTracking.Auth
                 return LoginResult.Failure(LoginError.InvalidCredentials);
             }
 
-            // Şema yalnız dbo.Admins içerir; her hesap Admin rolündedir.
+            // The schema only has dbo.Admins; every account is an Admin.
             return LoginResult.Success(new AuthSession(admin.AdminId, admin.Username, UserRole.Admin));
         }
     }

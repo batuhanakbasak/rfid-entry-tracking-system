@@ -35,14 +35,14 @@ namespace RfidEntryTracking
 
             if (username.Length == 0)
             {
-                ShowError("Kullanıcı adı boş bırakılamaz.");
+                ShowError("Username cannot be empty.");
                 txtUsername.Focus();
                 return;
             }
 
             if (txtPassword.Text.Length == 0)
             {
-                ShowError("Şifre boş bırakılamaz.");
+                ShowError("Password cannot be empty.");
                 txtPassword.Focus();
                 return;
             }
@@ -91,11 +91,11 @@ namespace RfidEntryTracking
             switch (error)
             {
                 case LoginError.DatabaseUnavailable:
-                    return "Veritabanına bağlanılamadı. SQL Server'ın çalıştığını kontrol edin.";
+                    return "Could not connect to the database. Check that SQL Server is running.";
                 case LoginError.InvalidInput:
-                    return "Kullanıcı adı ve şifre girin.";
+                    return "Enter your username and password.";
                 default:
-                    return "Kullanıcı adı veya şifre hatalı.";
+                    return "Incorrect username or password.";
             }
         }
     }
