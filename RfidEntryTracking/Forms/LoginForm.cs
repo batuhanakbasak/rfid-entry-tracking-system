@@ -41,6 +41,16 @@ namespace RfidEntryTracking
             }
         }
 
+        /// <summary>Toggles between masked and visible password text.</summary>
+        private void btnShowPassword_Click(object sender, EventArgs e)
+        {
+            var show = txtPassword.UseSystemPasswordChar;
+            txtPassword.UseSystemPasswordChar = !show;
+            btnShowPassword.Text = show ? "Hide password" : "Show password";
+            txtPassword.Focus();
+            txtPassword.SelectionStart = txtPassword.TextLength;
+        }
+
         private async void btnLogin_Click(object sender, EventArgs e)
         {
             if (!btnLogin.Enabled)
