@@ -99,7 +99,29 @@
       <DependentUpon>MovementDialog.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
+    <Compile Include="Data\AttendanceRepository.cs" />
+    <Compile Include="Data\CardRepository.cs" />
+    <Compile Include="Data\StaffRepository.cs" />
+    <Compile Include="Forms\ManagementForm.Staff.cs">
+      <DependentUpon>ManagementForm.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ManagementForm.Cards.cs">
+      <DependentUpon>ManagementForm.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Services\AppCoordinator.cs" />
+    <Compile Include="Services\AttendanceService.cs" />
+    <Compile Include="Services\CardService.cs" />
+    <Compile Include="Services\SerialDeviceService.cs" />
+    <Compile Include="Services\SerialMessageParser.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="Forms\LoginForm.resx">
+      <DependentUpon>LoginForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ManagementForm.resx">
+      <DependentUpon>ManagementForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>

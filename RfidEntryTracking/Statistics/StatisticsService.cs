@@ -68,6 +68,7 @@ namespace RfidEntryTracking.Statistics
                     OfficeName = visit.OfficeName,
                     EnteredAtUtc = visit.EnteredAtUtc,
                     LeftAtUtc = visit.LeftAtUtc,
+                    IsAutoClosed = visit.IsAutoClosed,
                     ContributionSeconds = seconds
                 });
             }

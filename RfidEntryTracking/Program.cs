@@ -25,7 +25,9 @@ namespace RfidEntryTracking
                 }
             }
 
+            RfidEntryTracking.Services.AppCoordinator.Instance.Start();
             Application.Run(new DashboardForm());
+            RfidEntryTracking.Services.SerialDeviceService.Instance.Dispose();
         }
     }
 }

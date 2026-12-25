@@ -18,6 +18,11 @@ namespace RfidEntryTracking
         {
             _authService = authService;
             InitializeComponent();
+#if DEBUG
+            // Dev convenience only (public fake account from database/seeds). Not compiled in Release.
+            txtUsername.Text = "test_admin";
+            txtPassword.Text = "TestAdmin123!";
+#endif
         }
 
         public AuthSession Session { get; private set; }
@@ -133,6 +138,11 @@ namespace RfidEntryTracking
                 default:
                     return "Incorrect username or password.";
             }
+        }
+
+        private void pnlCard_Paint(object sender, PaintEventArgs e)
+        {
+
         }
     }
 }

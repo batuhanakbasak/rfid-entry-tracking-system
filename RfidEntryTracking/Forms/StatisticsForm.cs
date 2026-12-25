@@ -190,6 +190,7 @@ namespace RfidEntryTracking
                     Entry = d.EnteredAtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture),
                     Exit = d.LeftAtUtc.HasValue
                         ? d.LeftAtUtc.Value.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)
+                            + (d.IsAutoClosed ? " (AUTO_OUT)" : "")
                         : "Inside",
                     Hours = (d.ContributionSeconds / 3600.0).ToString("0.00", CultureInfo.CurrentCulture)
                 })

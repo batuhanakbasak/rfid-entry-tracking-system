@@ -15,7 +15,7 @@ namespace RfidEntryTracking.Data
             using (var connection = Db.OpenConnection())
             using (var command = new SqlCommand(
                 "SELECT a.AttendanceId, a.StaffId, s.FirstName, s.LastName, a.OfficeId, o.Name, " +
-                "       a.EnteredAtUtc, a.LeftAtUtc " +
+                "       a.EnteredAtUtc, a.LeftAtUtc, a.LeftReason " +
                 "FROM dbo.Attendance a " +
                 "JOIN dbo.Staff s ON s.StaffId = a.StaffId " +
                 "JOIN dbo.Offices o ON o.OfficeId = a.OfficeId " +
@@ -44,7 +44,8 @@ namespace RfidEntryTracking.Data
                             EnteredAtUtc = DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc),
                             LeftAtUtc = reader.IsDBNull(7)
                                 ? (DateTime?)null
-                                : DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)
+                                : DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc),
+                            IsAutoClosed = !reader.IsDBNull(8) && reader.GetString(8) == "auto"
                         });
                     }
                 }

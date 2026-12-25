@@ -22,6 +22,8 @@ namespace RfidEntryTracking
         {
             InitializeComponent();
             dgvOffices.AutoGenerateColumns = false;
+            InitializeStaffTab();
+            InitializeCardsTab();
         }
 
         private void ManagementForm_Load(object sender, EventArgs e)

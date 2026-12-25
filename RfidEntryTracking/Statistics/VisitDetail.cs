@@ -9,6 +9,7 @@ namespace RfidEntryTracking.Statistics
         public string OfficeName { get; set; }
         public DateTime EnteredAtUtc { get; set; }
         public DateTime? LeftAtUtc { get; set; }
+        public bool IsAutoClosed { get; set; }
 
         /// <summary>Contribution of a closed visit to the range; 0 for an open visit.</summary>
         public long ContributionSeconds { get; set; }
