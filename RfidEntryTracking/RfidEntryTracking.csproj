@@ -48,6 +48,14 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Auth\AuthService.cs" />
+    <Compile Include="Auth\AuthSession.cs" />
+    <Compile Include="Auth\LoginError.cs" />
+    <Compile Include="Auth\LoginResult.cs" />
+    <Compile Include="Auth\PasswordHasher.cs" />
+    <Compile Include="Auth\UserRole.cs" />
+    <Compile Include="Data\Admin.cs" />
+    <Compile Include="Data\AdminRepository.cs" />
     <Compile Include="Data\Db.cs" />
     <Compile Include="Data\StaffOption.cs" />
     <Compile Include="Data\StatisticsRepository.cs" />
