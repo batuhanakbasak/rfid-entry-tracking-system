@@ -12,9 +12,9 @@ namespace RfidEntryTracking.Data
         public int OfficeId { get; set; }
         public string OfficeName { get; set; }
         public string Status { get; set; }
-        public string StatusText { get { return Status == "active" ? "Aktif" : "Pasif"; } }
+        public string StatusText { get { return RecordStatus.ToText(Status); } }
         public string FullName { get { return FirstName + " " + LastName; } }
-        public string ComboText { get { return Status == "active" ? FullName : FullName + " (pasif)"; } }
+        public string ComboText { get { return Status == RecordStatus.Active ? FullName : FullName + " (inactive)"; } }
     }
 
     public class StaffRepository
@@ -75,7 +75,7 @@ namespace RfidEntryTracking.Data
             using (var connection = Db.OpenConnection())
             using (var command = new SqlCommand("UPDATE dbo.Staff SET Status = @Status WHERE StaffId = @Id", connection))
             {
-                command.Parameters.Add("@Status", SqlDbType.VarChar, 8).Value = active ? "active" : "inactive";
+                command.Parameters.Add("@Status", SqlDbType.VarChar, 8).Value = RecordStatus.FromFlag(active);
                 command.Parameters.Add("@Id", SqlDbType.Int).Value = staffId;
                 command.ExecuteNonQuery();
             }
@@ -97,7 +97,7 @@ namespace RfidEntryTracking.Data
             c.Parameters.Add("@First", SqlDbType.NVarChar, 80).Value = first;
             c.Parameters.Add("@Last", SqlDbType.NVarChar, 80).Value = last;
             c.Parameters.Add("@Office", SqlDbType.Int).Value = officeId;
-            c.Parameters.Add("@Status", SqlDbType.VarChar, 8).Value = active ? "active" : "inactive";
+            c.Parameters.Add("@Status", SqlDbType.VarChar, 8).Value = RecordStatus.FromFlag(active);
         }
     }
 }

@@ -1,199 +1,133 @@
 # Handoffs ve Entegrasyon Sözleşmeleri
 
-Durum: Firmware, UI, veritabanı ve iş mantığı geliştiren kişilerin ortak uygulama sözleşmesi. Sorumlu kişiler ve dosya sahipliği [team.md](team.md) belgesinde kesinleşmiştir; bu belge teknik teslim noktalarını ve sözleşmeleri anlatır. Bu belge mevcut Arduino çıktısının bu protokole uyduğunu iddia etmez; firmware ve masaüstü birlikte uyarlanmalıdır.
+Durum: Bu belge **kodun şu anki halini** anlatır (branch: `test_genel`, `feature/serial-communication` üzerine kurulu). Önceki sürümde planlanan v1 protokolü (BootId, ACK, MODE, RESULT/FINAL, PING) ve DTO/servis listesi uygulanmadı; basit protokol ve sade servis yapısı kullanıldı. Sorumlu kişiler [team.md](team.md), dal düzeni [contributing.md](contributing.md).
 
-## 1. İş paketleri ve teslim noktaları
+## 1. Katmanlar ve sahipleri
 
-| Rol / iş paketi (sorumlu) | Teslim | Birleştiği arayüz | Tamamlanma kanıtı |
-|---|---|---|---|
-| Firmware (Hüseyin) | .ino, pin tablosu, örnek seri çıktı | Protokol v1 | SCAN üretir; RESULT/FINAL ile RGB değiştirir |
-| Serial entegrasyonu | SerialDeviceService + parser | CardScanned olayı | Parçalı/birleşik satır, kopma, reconnect testi |
-| Database (Hüseyin) | Sıralı SQL migration, repository | IDataSession / repository metotları | FK, UID UNIQUE, tek açık oturum testi |
-| İş mantığı | CardService, AttendanceService, StatisticsService | DTO ve servis arayüzleri | IN/OUT, rollback, idempotency senaryoları |
-| UI (Mehmet Ali: LoginForm, StatisticsForm; Onur Kaan: ManagementForm; Batuhan Akbaşak: DashboardForm, MovementDialog) | Form dosyaları | Servisler ve sonuç DTO'ları | Sahte servisle gezinme ve pencere akışı |
-| Entegrasyon sahibi | Program.cs bağlantıları, uçtan uca test | Tüm katmanlar | Gerçek karttan SQL ve LED'e tam akış |
+| Katman | Dosyalar | Görevi |
+|---|---|---|
+| Giriş | `Program.cs` | LoginForm → `AppCoordinator.Start()` → DashboardForm |
+| Auth | `Auth/*`, `Data/AdminRepository` | PBKDF2 ile yönetici girişi |
+| Forms | `LoginForm`, `DashboardForm`, `ManagementForm` (+ `.Staff.cs`, `.Cards.cs`), `StatisticsForm` | Tüm ekranlar; arayüz metinleri İngilizce |
+| Services | `SerialDeviceService`, `SerialMessageParser`, `AppCoordinator`, `CardService`, `AttendanceService` | Seri port, kart doğrulama, giriş/çıkış, otomatik çıkış |
+| Statistics | `StatisticsService`, `ExportService`, DTO'lar | Süre hesabı ve CSV |
+| Data | `*Repository`, `Db` | Doğrudan SQL (parametreli); `App.config` içindeki bağlantı bilgisi |
+| Veritabanı | `database/` | Şema, migration, seed |
 
-Program.cs, Contracts/ ve SQL şemasına birer entegrasyon sahibi atanmalı. Aynı Form.Designer.cs dosyasını iki kişi eşzamanlı değiştirmemeli. UI geliştiricileri farklı Form dosyalarını sahiplenebilir.
+Formlar seri portu kendileri açmaz; tek sahibi `SerialDeviceService.Instance`'tır. Kart okutmalarını yalnız `AppCoordinator` dinler, böylece her okutma bir kez işlenir.
 
-### Birleşme noktaları
-
-Aşağıdaki akışlar planlanan entegrasyonlardır; kodda henüz uygulanmamıştır.
-
-| Birleşme noktası | İlgili kişiler |
-|---|---|
-| LoginForm → DashboardForm | Mehmet Ali ve Batuhan |
-| DashboardForm → ManagementForm | Batuhan ve Onur Kaan |
-| DashboardForm → StatisticsForm | Batuhan ve Mehmet Ali |
-| DashboardForm → MovementDialog | Batuhan |
-| Ekranların veri gereksinimleri → SQL katmanı | İlgili ekran sahibi ve Hüseyin |
-| Donanım mesajları → Dashboard/MovementDialog | Hüseyin ve Batuhan |
-
-`RfidEntryTracking.csproj`, `Program.cs`, `RfidEntryTracking.slnx`, ortak veri modelleri ve servis sözleşmeleri, SQL şeması ve seri haberleşme sözleşmesindeki değişiklikler ekip koordinasyonu gerektirir. Dal ve PR düzeni için [contributing.md](contributing.md).
-
-## 2. Ortak DTO ve servis sözleşmesi
-
-| Sözleşme | Alanlar / çıktı |
-|---|---|
-| AuthSession | AccountId:int, Username:string, Role:Admin/Viewer |
-| ScanKey | ReaderId:int, BootId:string, SequenceNo:long |
-| CardScan | ScanKey, Uid:string, ReceivedAtUtc:DateTime |
-| CardValidationResult | ScanId:long, Code, PersonId?:int, DisplayName?, PhotoRelativePath?, OpenSession? |
-| MovementRequest | ScanId:long, Direction:IN/OUT, AccountId:int |
-| MovementResult | Code, MovementId?:long, SessionId?:long, OccurredAtUtc?:DateTime |
-| StatisticsFilter | OfficeId:int, PersonId?:int, StartUtc:DateTime, EndUtc:DateTime |
-| StatisticsRow | PersonId, DisplayName, OfficeId, ClosedVisitCount, TotalSeconds:long, OpenVisitCount |
-
-.NET Framework 4.8/C# proje sürümüne uygun normal class/enum kullanılır; nullable referans türü veya record gibi yeni sözdizimine varsayılan olarak güvenilmez. Tablodaki `?`, kavramsal opsiyonelliği anlatır.
-
-Önerilen asenkron servis metotları:
+## 2. Akış
 
 ```text
-AuthService.LoginAsync(username, password) -> AuthSession / LoginError
-CardService.ValidateScanAsync(cardScan) -> CardValidationResult
-AttendanceService.RecordAsync(movementRequest) -> MovementResult
-AttendanceService.CancelScanAsync(scanId, reason) -> void
-CardService.AssignCardAsync(personId, uid, authSession) -> CardDto
-StatisticsService.GetSummaryAsync(filter) -> List<StatisticsRow>
-ExportService.WriteCsvAsync(rows, outputPath) -> ExportResult
-SerialDeviceService.ConnectAsync(portName) -> DeviceInfo
-SerialDeviceService.SetModeAsync(mode) -> ModeResult
-SerialDeviceService.SendValidationAsync(scanKey, code, text) -> SendResult
-SerialDeviceService.SendFinalAsync(scanKey, code, text) -> SendResult
+Kart okutulur → Arduino "SCAN|<UID>" yollar
+  → SerialDeviceService (satır birleştirme, UID doğrulama) → CardScanned
+  → AppCoordinator (mod kontrolü)
+      Attendance: CardService.Verify → AttendanceService.Record (tek SQL transaction)
+                  → cihaza KNOWN / UNKNOWN_CARD → Dashboard günlüğü + "Inside" sayacı
+      Enrollment: UID yalnız Cards sekmesindeki kutuya yazılır, SQL yazımı yok
 ```
 
-AuthSession ve roller güvenilir uygulama oturumundan alınır; UI'dan gelen rastgele AccountId yetkilendirme kanıtı değildir. Repository'ler ortak transaction/connection alabilmeli; AttendanceService içindeki her repository ayrı transaction açamaz.
+Modlar (`Attendance`, `Enrollment`, `Paused`) yalnız masaüstünde tutulur, Arduino bilmez.
 
-## 3. Seri protokol v1
+## 3. Seri protokol (uygulanan)
 
-### Taşıma
-
-- 9600 baud, 8 veri biti, parity None, 1 stop bit, handshake None.
-- Her mesaj ASCII ve LF (`\n`) ile biter; CRLF alındığında CR temizlenir.
-- Alan ayracı `|`. Maksimum satır 256 bayt; taşan tampon LF'ye kadar atılır ve protokol hatası gösterilir.
-- Metin alanı en çok 32 ASCII karakterdir; `|`, CR ve LF yasaktır. LCD için Türkçe karakter yerine ASCII kısa metin kullanılır.
-- DataReceived bir mesaj sınırı değildir: veri tampona eklenir, yalnız tamamlanmış satırlar ayrıştırılır.
-- Debug/boot çıktıları protokol değildir; tanınmayan satırlar veri olarak işlenmez. ESP açılışındaki farklı baud çıktısı SCAN kabul edilmez.
-
-### Kimlik ve el sıkışma
-
-Masaüstü bağlantı sonrası `HELLO|1` gönderir. Firmware şu yanıtı verir:
-
-```text
-READY|1|READER01|7A09D41BC283456F91A8C72E3105B6D4
-```
-
-Alanlar: protokol sürümü, DeviceCode, BootId. BootId her fiziksel yeniden başlangıçta yeni 128 bit nonce (32 hex) olarak oluşturulur; aynı boot içinde reconnect olduğunda korunur. Firmware sayaç taşmadan önce yeni boot oturumu üretmeli ve yeniden READY vermelidir. DB aynı olay anahtarını farklı UID ile alırsa reddeder.
-
-READY sonrası cihaz PAUSED başlar. Masaüstü DeviceCode'u Readers ile eşleştirir, DB'yi kontrol eder ve modu seçer.
-
-```text
-MODE|ATTENDANCE
-MODE_ACK|ATTENDANCE
-MODE|ENROLLMENT
-MODE_ACK|ENROLLMENT
-MODE|PAUSED
-MODE_ACK|PAUSED
-```
-
-MODE_ACK 2 saniyede alınmazsa okuma başlamaz. Masaüstü yalnız ilgili modda SCAN işler. Bu kontrol yalnız cihazın moduna bırakılmaz.
-
-### Tarama ve karar mesajları
-
-```text
-SCAN|7A09D41BC283456F91A8C72E3105B6D4|42|04A10B2C
-RESULT|7A09D41BC283456F91A8C72E3105B6D4|42|KNOWN|CARD_RECOGNIZED
-FINAL|7A09D41BC283456F91A8C72E3105B6D4|42|IN_OK|ENTRY_RECORDED
-ACK|7A09D41BC283456F91A8C72E3105B6D4|42|FINAL
-```
+- 9600 baud, 8N1, handshake yok, ASCII, satır sonu `\n` (CR/CRLF de kabul edilir). Tampon sınırı 1024 karakter.
+- Bağlanınca masaüstü `HELLO` gönderir; cihaz `READY` yanıtlayana kadar (zaman aşımına kadar) tekrar eder.
+- UID 8, 14 veya 20 HEX karakter; boşluk, `-`, `:` temizlenir, büyük harfe çevrilir.
 
 | Mesaj | Yön | Anlam |
 |---|---|---|
-| SCAN | Cihaz → Windows | BootId, sayaç, UID |
-| RESULT | Windows → cihaz | İlk kart doğrulama sonucu |
-| FINAL | Windows → cihaz | Hareket veya enrollment işleminin nihai sonucu |
-| ACK | Cihaz → Windows | RESULT veya FINAL fazının alındığı |
-| PING / PONG | İki yön | Bağlantı canlılığı |
+| `HELLO` | PC → cihaz | El sıkışma |
+| `READY` | cihaz → PC | Cihaz hazır |
+| `SCAN\|<UID>` | cihaz → PC | Kart okundu |
+| `KNOWN` | PC → cihaz | Kart aktif ve kayıt yapıldı (yeşil) |
+| `UNKNOWN_CARD` | PC → cihaz | Kart kayıtlı değil |
+| `CARD_SAVED` | PC → cihaz | Yeni kart SQL'e kaydedildi |
 
-RESULT için ACK son alanı RESULT olur. Masaüstü tek seri yazma kuyruğu kullanır; 2 saniyede ACK gelmezse aynı mesajı en fazla iki kez yeniden gönderir. Firmware aynı mesajı tekrar aldığında yalnız ACK tekrarlar, LED gösterim süresini sürekli uzatmaz. FINAL alınmış olaya ait geç gelen RESULT yok sayılır ve ACK'lenir. Süresi dolmuş/başka boot'a ait yanıtlar yeni kartın LED durumunu değiştirmez.
+Pasif kart ve veritabanı hatasında cihaza yanıt gönderilmez. Başka komutlar `IsAllowedCommand` ile reddedilir. Kablo çekilmesi 1 saniyelik port kontrolüyle yakalanır; bağlantı kopunca `SerialError` olayı ve `Disconnect` çalışır.
 
-### ResultCode tablosu
+## 4. Giriş/çıkış kuralları (`AttendanceRepository`)
 
-| Faz | Kod | Anlam / cihaz |
-|---|---|---|
-| RESULT | KNOWN | Kart/kişi/ofis uygun; 0.5 sn yeşil, sonra bekleme |
-| RESULT | UNKNOWN_CARD | Kart yok; kırmızı, hareket yok |
-| RESULT | INACTIVE_CARD | Kart pasif; kırmızı |
-| RESULT | INACTIVE_PERSON | Kişi pasif; kırmızı |
-| RESULT | OFFICE_DENIED | Ofis yetkisi yok; kırmızı |
-| RESULT | BUSY | Başka işlem açık; mavi kısa uyarı |
-| RESULT | ENROLL_READY | UID kayıt alanına alındı; mavi |
-| RESULT | ERROR | Sorgu/iletişim hatası; kırmızı yanıp sönme |
-| FINAL | IN_OK / OUT_OK | SQL commit başarılı; 1.5 sn yeşil |
-| FINAL | CARD_SAVED | Kart ataması kaydedildi; yeşil |
-| FINAL | CANCELLED / TIMEOUT | Hareket/kart ataması kaydedilmedi; mavi |
-| FINAL | ALREADY_INSIDE / NO_OPEN_SESSION | İş kuralı reddi; kırmızı |
-| FINAL | OTHER_OFFICE_OPEN | Başka ofiste açık ziyaret; kırmızı |
-| FINAL | VALIDATION_CHANGED | Onay öncesi kart/kişi/yetki değişti; kırmızı |
-| FINAL | CLOCK_ERROR / ERROR | Kayıt başarısız; kırmızı yanıp sönme |
+- Durum kişiye bağlıdır, karta değil; kişi satırı `UPDLOCK` ile kilitlenir.
+- Açık ziyaret yoksa okutma **giriş** açar, varsa **çıkış** kapatır (`LeftReason = 'scan'`).
+- 10 saniye içinde aynı kişinin tekrar okutması `Duplicate` sayılır, kayıt yazılmaz.
+- 24 saati dolan ziyaret giriş + 24 saat ile kapatılır (`LeftReason = 'auto'`). Uygulama açılışında ve her dakika arka planda çalışır; okutma sırasında da önce kontrol edilir.
+- Cihaz kaydı (`Devices`) ofis başına otomatik oluşur (`USB-OFFICE-<id>`).
 
-RGB mavi hazır/bekleme anlamında önerilmiştir. Donanım ortak katot varsayımı firmware pin belgesiyle doğrulanır. LCD yokken tüm işlevler çalışır; ad/soyadın tamamı masaüstünde gösterilir, cihaza varsayılan olarak kişi adı gönderilmez.
+## 5. Ekranlar
 
-### Süre ve tekrar yönetimi
-
-- Firmware aynı kart anten üstünde tutulurken sürekli yeni SCAN üretmez. Kart en az 300 ms ayrıldıktan sonra yeniden okutma yeni olaydır; ek önerilen 2 sn debounce uygulanır.
-- İlk RESULT 5 saniyede gelmezse aynı SCAN anahtarıyla en fazla iki tekrar yapılır. Her tekrarda yeni sayaç üretilmez.
-- KNOWN sonrasında cihaz 20 saniye FINAL bekler; UI penceresi 15 saniyede zaman aşımına uğrar. Cihaz zaman aşımı DB hareketini geri almaz; DB gerçeği UI'da gösterilir.
-- Enrollment modu en fazla 60 saniye açıktır. İlk UID alındıktan sonra yeni UID kabul edilmez; Kaydet/İptal beklenir. Bu faz için FINAL bekleme süresi 65 saniyedir.
-- BUSY yeni olay için terminal reddir; otomatik tekrar başarıya çevrilmez. Kullanıcı yeniden kartı ayırıp okutmalıdır.
-- Uygulama her 5 saniyede PING yollar; 15 saniye geçerli PONG/mesaj gelmezse offline. Firmware de host canlılığı kaybolduğunda PAUSED'a döner.
-- MVP çevrimdışı SCAN kuyruğu tutmaz. Host olmadan UID tanıma veya hareket başarı sonucu üretmez.
-
-## 4. Paralel geliştirme için birleşme sırası
-
-1. Contracts enum/DTO adları, SQL şeması ve protokol v1 birlikte sabitlenir.
-2. UI sahte ICardService/IStatisticsService ile çalışır; firmware örnek terminal komutlarıyla test edilir.
-3. DB geliştiricisi repository ve migration teslim eder; UI doğrudan SQL'e bağlanmaz.
-4. Serial geliştiricisi SCAN olayını gerçek cihazdan üretir; iş mantığına CardScan verir.
-5. Entegrasyon sahibi Program.cs'te gerçek servisleri bağlar ve aşağıdaki senaryoları yürütür.
-6. Protokol/şema/DTO değişikliği ayrı görevde tüm tüketicilere bildirilir; tek taraflı alan adı değiştirilmez.
-
-## 5. Birleşim testleri
-
-| Test | Kabul |
+| Ekran | Özet |
 |---|---|
-| SCAN iki DataReceived parçasıyla gelir | Tek geçerli olay |
-| İki SCAN tek pakette gelir | İkisi ayrıştırılır; biri pending ise diğerine BUSY |
-| Aynı SCAN tekrar gelir | Yeni diyalog ve ikinci kayıt yok |
-| FINAL ACK kaybolur | Aynı FINAL yeniden gider; ikinci SQL yazımı yok |
-| Kart masada sürekli tutulur | Sürekli pencere açılmaz |
-| Kayıtlı kart, Giriş | Tek açık oturum + bir IN + IN_OK |
-| Aynı kart tekrar Giriş | ALREADY_INSIDE, ikinci oturum yok |
-| Çıkış | Aynı oturum kapanır, OUT_OK |
-| İptal / 15 sn zaman aşımı | Hareket yok, scan sonlandırılmış |
-| DB yok | Başarı mesajı yok, ERROR; kalıcılık iddiası yok |
-| SQL commit oldu, kablo çekildi | Kayıt kalır; yeniden okutma çift giriş üretmez |
-| Enrollment | UID alanına gelir; AttendanceSessions değişmez |
-| Bilinmeyen reader/sürüm | İzleme engellenir |
-| İki eşzamanlı hareket | UNIQUE + transaction kuralları korunur |
-| Haftayı aşan ziyaret | İlgili aralığa kesişen süre sayılır |
+| Login | Kullanıcı adı/şifre; DEBUG derlemede test hesabı önceden dolu gelir |
+| Dashboard | COM port seçme/bağlanma, canlı okutma günlüğü, "Inside" sayacı, Management ve Statistics düğmeleri; **Exit** Login ekranına geri döner (seri bağlantı kapatılır), pencerenin X düğmesi programı kapatır |
+| Management | Offices, Staff, Cards sekmeleri: ekle, güncelle, aktif/pasif, sil; kart UID'si cihazdan okutularak girilebilir |
+| Statistics | Ofis/kişi filtresi, tablolar, sütun ve pasta grafik, CSV dışa aktarma. **Varsayılan aralık: bugünün tarihi (bilgisayar saati) bitiş, 7 gün öncesi başlangıç**; iki tarih de değiştirilebilir |
 
-## 6. Teslim raporu şablonu
+Süre hesabı: kapalı ziyaretin seçilen aralıkla kesişen kısmı sayılır; açık ziyaretler yalnız sayılır, süreye eklenmez. Ekran, grafik ve CSV aynı `StatisticsResult` nesnesini kullanır.
+
+## 6. Sadeleştirme (test_genel)
+
+Kullanılmayan kod kaldırıldı: `MovementDialog`, `Properties/Settings*` ve `Resources*`, `CardRepository.SetOwner/GetActiveStaff`, tek parametreli `Find`/`Verify`, `AppMode.Paused` ve `ModeChanged`, `MessageReceived` olayı. Active/inactive değerleri `RecordStatus` içinde toplandı; Staff ve Cards sekmeleri ortak yardımcıları (`ManagementForm.cs`) kullanıyor; veritabanı hata yakalama tek `RunDb` fonksiyonunda.
+
+## 7. Dil
+
+Arayüz metinleri, hata mesajları ve veritabanına yazılan varsayılan cihaz adı (`USB Reader`) İngilizcedir. Visual Studio'nun ürettiği Türkçe tasarımcı yorumları (`*.Designer.cs`) olduğu gibi bırakıldı. Eski veritabanı kayıtları (ör. daha önce eklenmiş `USB Okuyucu`) otomatik değişmez.
+
+## 8. Ortak dosyalar
+
+`RfidEntryTracking.csproj`, `Program.cs`, `RfidEntryTracking.slnx`, SQL şeması ve seri komut listesindeki değişiklikler ekip koordinasyonu gerektirir. Aynı `*.Designer.cs` dosyasını iki kişi eşzamanlı değiştirmemelidir.
+
+## 9. Birleşim testleri
+
+| Test | Beklenen |
+|---|---|
+| SCAN iki parçada gelir | Tek geçerli okutma |
+| Bilinmeyen kart | `UNKNOWN_CARD` gider, kayıt yok |
+| Pasif kart/kişi | Cihaza yanıt yok, günlükte "INACTIVE" |
+| Kayıtlı kart, ilk okutma | Giriş açılır, `KNOWN` |
+| Aynı kart 10 sn içinde | Duplicate, ikinci kayıt yok |
+| Sonraki okutma | Çıkış kapanır |
+| 24 saat dolmuş ziyaret | Otomatik kapanır; yeni okutma yeni giriş açar |
+| Enrollment | UID kutuya gelir, `Attendance` değişmez; Add sonrası `CARD_SAVED` |
+| Veritabanı kapalı | Cihaza başarı yanıtı gitmez, günlükte "DATABASE ERROR" |
+| USB çekilir | Bağlantı koptu mesajı, Dashboard "Not connected" |
+| Statistics ilk açılış | Başlangıç = bugün − 7 gün, bitiş = bugün |
+| Haftayı aşan ziyaret | Yalnız aralıkla kesişen süre sayılır |
+
+## 10. Teslim raporu şablonu
 
 ```markdown
 ## Teslim
 - İş paketi / sorumlu:
-- Commit veya branch (varsa):
+- Branch / commit:
 - Değişen dosyalar:
-- Sağlanan DTO / servis / protokol sürümü:
-- SQL migration sürümü:
-- Yapılan iş / başka ekip üyesinden beklenen veri, metot veya mesaj:
+- SQL migration sürümü (varsa):
 - Çalıştırılan testler ve gerçek çıktılar:
 - Donanımla doğrulananlar:
-- Ortam ve sürümler (Visual Studio, .NET Framework 4.8, SQL Server, SSMS; [development.md](development.md) ile uyumlu mu / fark varsa):
 - Doğrulanamayanlar / engeller:
-- Diğer modülden beklenenler:
 ```
 
-## 7. Kapsam sınırı
+## Sunum hazırlığı güncellemesi (test_genel)
 
-Bu doküman görev paylaşımını tanımlar; kişilere mesaj göndermez, görev atamaz ve repo üzerinde değişiklik yapmaz. PIN bağlantısı, gerçek firmware uyarlaması, SQL migration ve uygulama kodu ayrı implementasyon işleridir.
+- **Dashboard:** içerideki kişiler tablosu (canlı süre), manuel çıkış (onay, geçerli saat, not). Manuel kapatma `LeftReason='manual'` olarak ayrışır.
+- **Çıkış nedenleri:** `scan` doğrulanmış, `manual` admin kapatması/düzeltmesi (doğrulanmış sayılır), `auto` = AUTO_OUT (doğrulanmamış, eksik; Management > Review'dan düzeltilir), NULL = içeride. Değişiklikler `AttendanceAudit` tablosunda izlenir (migration 003).
+- **Statistics:** süreler `H:mm`; yalnızca doğrulanmış süre toplanır; AUTO_OUT sayısı ve içeridekiler ayrı gösterilir; grafikler 2B; CSV başlığı yeni sütunlara göre değişti.
+- **Enrollment:** en fazla 30 sn; sekme değişimi, form kapanışı veya iptalde biter; ilk kart alındıktan sonra ikinci kart yok sayılır; kaydın ardından Attendance moduna dönülür; enrollment sırasında yoklama kaydı oluşmaz.
+- **Cihaz:** `firmware/esp8266/rfid_reader/rfid_reader.ino`; kırmızı LED yok; pasif kart/DB hatası/reddedilen işlemde cihaza başarı komutu gönderilmez.
+- **Log:** `%LocalAppData%\RfidEntryTracking\logs`; şifreler maskelenir.
+- **Testler:** 79 MSTest Debug ve Release'te geçti; sonuçlar [test-results.md](test-results.md) içinde. Test projesi sunum öncesi depodan kaldırıldı. Kurulum: [setup.md](setup.md), demo: [demo.md](demo.md).
+
+### Dashboard History ve Change Password
+
+- **History sekmesi** (Dashboard > History): `dbo.Attendance` tablosundan salt-okunur liste; yeni tablo yoktur, canlı Scan Log'dan bağımsızdır. Varsayılan bugün; tarih aralığı, ad arama, ofis ve çıkış tipi (RFID / MANUAL / AUTO_OUT / Inside now) filtreleri; günlere göre gruplu, en yeni üstte; en fazla 1000 kayıt. İçerideki kişinin çıkışı boş, durumu `Inside`; düzeltilmemiş AUTO_OUT satırı sarı ve `Unverified (not corrected)`. Giriş tarihi seçilen aralıktaki ziyaretler listelenir. Düzeltme yine Management > Review'dan yapılır.
+- **Change Password** (Dashboard): mevcut şifre doğrulanır, yeni şifre en az 8 karakter ve tekrar ile aynı olmalı; yeni rastgele salt + PBKDF2-SHA256 (600000) ile saklanır; şifreler log'a yazılmaz. Rol/kullanıcı ekleme yoktur.
+
+### Manuel giriş (Add Entry)
+
+Dashboard > Live > *Add Entry...*: aktif bir personel için unutulan giriş eklenir (isteğe bağlı çıkışla). Giriş/çıkış gelecekte olamaz, çıkış girişten sonra olmalı, aynı kişinin başka bir ziyaretiyle (veya şu an içeride olmasıyla) çakışamaz. Kayıt `EnteredManually=1` olur, çıkış verilmişse `LeftReason='manual'`; her kayıt `AttendanceAudit`'e `manual_entry` olarak yazılır. Çıkış verilmezse kişi içeridedir ve sonraki kart okutması ziyareti kapatır. Migration 004 gerekir. History'de "Entry type" sütununda MANUAL görünür. Cihaz FK'si için ofis başına `MANUAL-<officeId>` adlı sözde cihaz satırı oluşturulur.
+
+### Veritabanı kurulumu ve şema kontrolü
+
+- `database/setup_database.ps1`: bağlantıyı kontrol eder, veritabanı yoksa oluşturur, yalnızca eksik schema/migration dosyalarını sırayla uygular, yönetici yoksa ilk yöneticiyi oluşturur (var olanın şifresine dokunmaz), demo veriyi yalnızca `-IncludeDemoData` ile ekler. Ayrıntı: [setup.md](setup.md).
+- Uygulama açılışta `SchemaVersions` içindeki sürümü `SchemaCheck.RequiredVersion` (4) ile karşılaştırır; eksikse giriş sonrası İngilizce uyarı gösterir ve log'a yazar. Yeni migration eklenirse bu sabit de artırılmalıdır.
+- Login sırasında veritabanı hatası artık log dosyasına yazılır.

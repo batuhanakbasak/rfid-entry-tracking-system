@@ -18,12 +18,6 @@ namespace RfidEntryTracking.Services
             _repository = repository;
         }
 
-        public CardVerification Verify(string uid)
-        {
-            string ignored;
-            return Verify(uid, out ignored);
-        }
-
         // staffName is set whenever the card exists (even if inactive).
         public CardVerification Verify(string uid, out string staffName)
         {

@@ -2,7 +2,7 @@
 
 RFID kartlarıyla ofis giriş/çıkışlarını izlemeyi hedefleyen bir Windows Forms masaüstü uygulaması. Planlanan akışta ESP8266 tabanlı okuyucu kart UID bilgisini USB seri port üzerinden gönderir, uygulama SQL Server üzerinden kişiyi doğrular ve operatör giriş/çıkışı kaydeder.
 
-> **Durum:** Proje başlangıç aşamasındadır. Şu anda yalnızca boş Windows Forms iskeleti vardır. Veritabanı, seri haberleşme, RFID entegrasyonu, giriş ve ekranlar arası yönlendirme henüz uygulanmamıştır. Belgeler planlanan tasarımı anlatır.
+> **Durum:** Çalışan uygulama: giriş, Dashboard (içerideki kişiler, manuel çıkış), Management, Statistics, seri port ile otomatik giriş/çıkış. Kurulum: [docs/setup.md](docs/setup.md), sunum akışı: [docs/demo.md](docs/demo.md).
 
 ## Teknoloji ve ekip standardı
 
@@ -28,7 +28,7 @@ Geliştiricinin kendi bilgisayarında görülen değerler (diğer makinelerde do
 Uygulanmış olan:
 
 - `RfidEntryTracking.slnx` çözümü ve .NET Framework 4.8 hedefli WinForms projesi.
-- Boş form iskeleti. Formlarda kontrol, olay işleyicisi veya iş mantığı yoktur.
+- Çalışan uygulama: giriş, Dashboard, Management (ofis/personel/kart), Statistics (grafik ve CSV), seri port ile RFID okuma ve otomatik giriş/çıkış. Arayüz İngilizcedir.
 - `Program.cs` uygulamayı `LoginForm` ile başlatır.
 
 Ekranlar:
@@ -37,9 +37,8 @@ Ekranlar:
 - `DashboardForm` — ana ekran
 - `ManagementForm` — ayrı form
 - `StatisticsForm` — ayrı form
-- `MovementDialog` — Dashboard üzerinden açılması planlanan modal popup
 
-Planlanan, henüz uygulanmamış olan: ekranlar arası gezinme, giriş doğrulaması, MovementDialog'un açılması, SQL Server veritabanı ve şeması, seri port iletişimi, RFID okuma ve giriş/çıkış kaydı, istatistik ve CSV dışa aktarım. Repoda NuGet bağımlılığı, SQL scripti ve firmware kodu bulunmaz; `database/` ve `firmware/` klasörleri şimdilik yalnızca açıklama dosyaları içerir.
+Teknik ayrıntılar (seri protokol, giriş/çıkış kuralları, ekranlar): [docs/handoffs.md](docs/handoffs.md). SQL şeması `database/schema/` altındadır.
 
 ## Ekip
 
@@ -47,7 +46,7 @@ Planlanan, henüz uygulanmamış olan: ekranlar arası gezinme, giriş doğrulam
 |---|---|---|
 | Mehmet Ali | Login ve Statistics ekranları | `LoginForm`, `StatisticsForm` |
 | Onur Kaan | Management ekranı | `ManagementForm` |
-| Batuhan Akbaşak | Dashboard ve giriş/çıkış popup'ı | `DashboardForm`, `MovementDialog` |
+| Batuhan Akbaşak | Dashboard ve seri haberleşme | `DashboardForm`, `Services/` |
 | Hüseyin | SQL veritabanı ve donanım kodları | `database/`, `firmware/` |
 
 Ayrıntılar: [docs/team.md](docs/team.md)
@@ -68,6 +67,9 @@ Ayrıntılar: [docs/contributing.md](docs/contributing.md)
 - [Veritabanı](docs/database.md)
 - [Ekranlar](docs/pages.md)
 - [Handoff ve entegrasyon sözleşmeleri](docs/handoffs.md)
+- [Kurulum (başka Windows bilgisayar)](docs/setup.md) — `database/setup_database.ps1` ile veritabanı kurulumu
+- [Sunum / demo senaryosu](docs/demo.md)
+- [Test sonuçları](docs/test-results.md)
 
 ## Klasör yapısı
 
@@ -76,10 +78,12 @@ RfidEntryTracking.slnx
 RfidEntryTracking/
   Program.cs
   App.config
-  Forms/            LoginForm, DashboardForm, ManagementForm, StatisticsForm, MovementDialog
+  Forms/            LoginForm, DashboardForm, ManagementForm, StatisticsForm
+  Services/         Seri port, kart doğrulama, giriş/çıkış
+  Data/ Auth/ Statistics/
   Properties/
-database/           SQL kaynakları (schema/, seeds/, migrations/) — şimdilik yalnızca README
-firmware/           Donanım kaynakları (esp8266/) — şimdilik yalnızca README
+database/           SQL kaynakları (schema/, migrations/, seeds/)
+firmware/           ESP8266 firmware (esp8266/rfid_reader/rfid_reader.ino)
 docs/               Proje belgeleri
 .github/            Pull request şablonu
 ```

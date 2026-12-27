@@ -69,7 +69,7 @@ Kullanıcının bilgisayarında doğrulanan SSMS bağlantı ayarları:
 | Encryption | Mandatory |
 | Trust Server Certificate | True — yalnızca yerel geliştirme kapsamında |
 
-Bunlar SSMS bağlantı ayarlarıdır. Uygulama için bir SQL istemci paketi henüz seçilmediğinden bu değerlerden uygulama connection string'i üretilmemiştir.
+Bunlar SSMS bağlantı ayarlarıdır. Uygulamanın kendi bağlantı dizesi `App.config` içindedir (`System.Data.SqlClient`, Windows kimlik doğrulaması); bkz. [setup.md](setup.md).
 
 "Trust Server Certificate: True" yerel geliştirme kolaylığıdır. Uzak sunucu veya üretim ortamı standardı değildir ve tüm makinelerde zorunlu bir uygulama yapılandırması olarak tanımlanmamıştır.
 
@@ -101,7 +101,7 @@ Aşağıdaki bilgi repodaki proje ve yapılandırma dosyalarının incelenmesine
 - **Hedef framework:** .NET Framework 4.8 (`TargetFrameworkVersion` v4.8; `App.config` içinde `sku=".NETFramework,Version=v4.8"`).
 - **NuGet bağımlılığı:** Tanımlı değil. `packages.config`, `PackageReference` veya `nuget.config` yok.
 - **Framework assembly referansları (NuGet paketi değildir):** System, System.Core, System.Xml.Linq, System.Data.DataSetExtensions, Microsoft.CSharp, System.Data, System.Deployment, System.Drawing, System.Net.Http, System.Windows.Forms, System.Xml.
-- **Yapılandırma:** `App.config` yalnızca `startup` bölümünü içerir; bağlantı yapılandırması yoktur. `Settings.settings` boştur.
+- **Yapılandırma:** `App.config` `startup` bölümünü ve `RfidEntryTracking` adlı bağlantı dizesini içerir (bkz. [setup.md](setup.md)). `Settings.settings` kaldırılmıştır.
 
 SSMS'in kendi bileşenleri (SMO, DacFX, Microsoft.Data.SqlClient vb.) ve SSMS Hakkında ekranında görünen .NET Framework 4.0.30319.42000 değeri uygulamanın bağımlılığı veya hedef framework'ü değildir. Uygulama hedefi .NET Framework 4.8'dir.
 
@@ -109,7 +109,7 @@ SSMS'in kendi bileşenleri (SMO, DacFX, Microsoft.Data.SqlClient vb.) ve SSMS Ha
 
 ## 6. Mevcut uygulama durumu
 
-Repo, boş Windows Forms iskeleti içerir: LoginForm, DashboardForm, ManagementForm, StatisticsForm ve MovementDialog. Program.cs uygulamayı LoginForm ile başlatır. Navigasyon, giriş doğrulaması, veritabanı erişimi, seri haberleşme ve RFID entegrasyonu uygulanmamıştır. Ayrıntı için [pages.md](pages.md) ve [architecture.md](architecture.md) belgelerine bakın.
+Uygulama çalışır durumdadır: giriş, Dashboard (seri port ve canlı okutma günlüğü), Management (ofis, personel, kart), Statistics (grafik ve CSV), otomatik giriş/çıkış ve 24 saatlik otomatik çıkış. Arayüz İngilizcedir. Ayrıntı için [handoffs.md](handoffs.md), [pages.md](pages.md) ve [architecture.md](architecture.md) belgelerine bakın.
 
 ## 7. Belirlenecek (açık kararlar)
 

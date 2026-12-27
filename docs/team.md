@@ -8,14 +8,14 @@ Durum: Kesinleşen ekip görev dağılımı. Aşağıdaki sorumluluklar planlana
 |---|---|---|
 | Mehmet Ali | Login ve Statistics ekranları | `LoginForm`, `StatisticsForm` |
 | Onur Kaan | Management ekranı | `ManagementForm` |
-| Batuhan Akbaşak | Dashboard ve giriş/çıkış popup'ı | `DashboardForm`, `MovementDialog` |
+| Batuhan Akbaşak | Dashboard ve seri haberleşme | `DashboardForm`, `Services/` |
 | Hüseyin | SQL veritabanı ve donanım kodları | `database/`, `firmware/` |
 
 Soyadı belgelerde yazılmamış ekip üyelerinin soyadları tahmin edilmemiştir.
 
 ### Dosya sahipliği
 
-Form sorumluluğu ilgili `.cs`, `.Designer.cs` ve varsa `.resx` dosyalarını kapsar. Şu anda hiçbir formun `.resx` dosyası yoktur.
+Form sorumluluğu ilgili `.cs`, `.Designer.cs` ve varsa `.resx` dosyalarını kapsar. `LoginForm` ve `ManagementForm` için `.resx` dosyası vardır.
 
 | Sorumlu | Dosyalar |
 |---|---|
@@ -23,7 +23,6 @@ Form sorumluluğu ilgili `.cs`, `.Designer.cs` ve varsa `.resx` dosyalarını ka
 | Mehmet Ali | `RfidEntryTracking/Forms/StatisticsForm.cs`, `RfidEntryTracking/Forms/StatisticsForm.Designer.cs` |
 | Onur Kaan | `RfidEntryTracking/Forms/ManagementForm.cs`, `RfidEntryTracking/Forms/ManagementForm.Designer.cs` |
 | Batuhan Akbaşak | `RfidEntryTracking/Forms/DashboardForm.cs`, `RfidEntryTracking/Forms/DashboardForm.Designer.cs` |
-| Batuhan Akbaşak | `RfidEntryTracking/Forms/MovementDialog.cs`, `RfidEntryTracking/Forms/MovementDialog.Designer.cs` |
 | Hüseyin | `database/` (bkz. [database/README.md](../database/README.md)) |
 | Hüseyin | `firmware/` (bkz. [firmware/README.md](../firmware/README.md)) |
 
@@ -33,7 +32,6 @@ Form sorumluluğu ilgili `.cs`, `.Designer.cs` ve varsa `.resx` dosyalarını ka
 - `DashboardForm`: ana ekran.
 - `ManagementForm`: ayrı yönetim formu.
 - `StatisticsForm`: ayrı istatistik formu.
-- `MovementDialog`: Dashboard üzerinden açılması planlanan modal giriş/çıkış penceresi.
 
 Ayrı bir `MainForm` veya `UserControl` tabanlı sayfa mimarisi yoktur. Ekran ayrıntıları için [pages.md](pages.md).
 
@@ -46,9 +44,8 @@ Aşağıdaki akışlar planlanan entegrasyonlardır; kodda uygulanmış değildi
 | LoginForm → DashboardForm | Mehmet Ali ve Batuhan |
 | DashboardForm → ManagementForm | Batuhan ve Onur Kaan |
 | DashboardForm → StatisticsForm | Batuhan ve Mehmet Ali |
-| DashboardForm → MovementDialog | Batuhan |
 | Ekranların veri gereksinimleri → SQL katmanı | İlgili ekran sahibi ve Hüseyin |
-| Donanım mesajları → Dashboard/MovementDialog | Hüseyin ve Batuhan |
+| Donanım mesajları → Dashboard | Hüseyin ve Batuhan |
 
 ## 4. Ortak dosyalar
 

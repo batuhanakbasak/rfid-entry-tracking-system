@@ -11,8 +11,9 @@ namespace RfidEntryTracking.Statistics
     {
         private static readonly string[] Header =
         {
-            "StaffId", "Name", "Office", "ClosedVisitCount", "TotalSeconds", "TotalHours",
-            "OpenVisitCount", "RangeStartUtc", "RangeEndUtc"
+            "StaffId", "Name", "Office", "VerifiedVisitCount", "VerifiedSeconds", "VerifiedHHmm",
+            "IncompleteAutoOutCount", "InsideNowCount", "InsideSoFarSeconds", "InsideSoFarHHmm",
+            "RangeStartUtc", "RangeEndUtc"
         };
 
         public Task WriteCsvAsync(IList<StatisticsRow> rows, StatisticsFilter filter, string outputPath)
@@ -26,8 +27,10 @@ namespace RfidEntryTracking.Statistics
         }
 
         /// <summary>
-        /// Excel splits columns on the system list separator (";" for Turkish, "," for English)
-        /// and reads decimals with the system decimal mark, so both follow the given culture.
+        /// Excel splits columns on the system list separator (";" for Turkish, "," for English),
+        /// so the separator follows the given culture. Times are written as seconds and as H:mm.
+        /// Verified = card tap or admin correction; AUTO_OUT visits are only counted, not timed;
+        /// "inside so far" is the elapsed time of people who are still inside.
         /// </summary>
         public static string BuildCsv(IList<StatisticsRow> rows, StatisticsFilter filter, CultureInfo culture)
         {
@@ -45,8 +48,11 @@ namespace RfidEntryTracking.Statistics
                   .Append(Escape(row.OfficeName, sep)).Append(sep)
                   .Append(row.ClosedVisitCount.ToString(CultureInfo.InvariantCulture)).Append(sep)
                   .Append(row.TotalSeconds.ToString(CultureInfo.InvariantCulture)).Append(sep)
-                  .Append(row.TotalHours.ToString("0.00", culture)).Append(sep)
+                  .Append(DurationFormat.HoursMinutes(row.TotalSeconds)).Append(sep)
+                  .Append(row.IncompleteVisitCount.ToString(CultureInfo.InvariantCulture)).Append(sep)
                   .Append(row.OpenVisitCount.ToString(CultureInfo.InvariantCulture)).Append(sep)
+                  .Append(row.OpenSeconds.ToString(CultureInfo.InvariantCulture)).Append(sep)
+                  .Append(DurationFormat.HoursMinutes(row.OpenSeconds)).Append(sep)
                   .Append(start).Append(sep)
                   .Append(end).Append("\r\n");
             }
@@ -65,11 +71,6 @@ namespace RfidEntryTracking.Statistics
         /// Text starting with =, +, -, @ (or tab/CR) would be read as a formula by spreadsheet
         /// programs, so a single quote is prepended; the value is then quoted per RFC 4180.
         /// </summary>
-        public static string Escape(string value)
-        {
-            return Escape(value, ",");
-        }
-
         public static string Escape(string value, string separator)
         {
             value = value ?? string.Empty;

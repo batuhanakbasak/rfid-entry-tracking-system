@@ -14,7 +14,7 @@ namespace RfidEntryTracking.Data
             if (setting == null)
             {
                 throw new InvalidOperationException(
-                    "App.config içinde '" + ConnectionName + "' bağlantı bilgisi bulunamadı.");
+                    "Connection string '" + ConnectionName + "' not found in App.config.");
             }
 
             var connection = new SqlConnection(setting.ConnectionString);

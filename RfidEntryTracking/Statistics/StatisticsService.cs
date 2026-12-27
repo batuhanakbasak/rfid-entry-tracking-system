@@ -32,7 +32,7 @@ namespace RfidEntryTracking.Statistics
                 throw new ArgumentException("The end must be after the start.", "filter");
             }
 
-            return Task.Run(() => Calculate(_repository.GetVisits(filter), filter));
+            return Task.Run(() => Calculate(_repository.GetVisits(filter), filter, DateTime.UtcNow));
         }
 
         public Task<List<StaffOption>> GetStaffOptionsAsync()
@@ -41,56 +41,46 @@ namespace RfidEntryTracking.Statistics
         }
 
         /// <summary>
-        /// Charts, tables and CSV all use the single result of this method. A closed visit is
-        /// clipped to [StartUtc, EndUtc); open visits are only counted, not added to the time.
+        /// Charts, tables and CSV all use the single result of this method. Each visit is clipped to
+        /// [StartUtc, EndUtc) and counted by kind:
+        ///   Verified   - closed by a card tap or corrected by an admin  -> TotalSeconds
+        ///   Unverified - AUTO_OUT (system closed it after 24 h)         -> only counted, no time
+        ///   Inside     - still open; elapsed time up to nowUtc           -> OpenSeconds (separate)
         /// </summary>
-        public static StatisticsResult Calculate(IEnumerable<VisitRecord> visits, StatisticsFilter filter)
+        public static StatisticsResult Calculate(IEnumerable<VisitRecord> visits, StatisticsFilter filter, DateTime nowUtc)
         {
-            var details = new List<VisitDetail>();
+            var list = visits.ToList();
 
-            foreach (var visit in visits)
+            var details = list.Select(v => new VisitDetail
             {
-                long seconds = 0;
-                if (visit.LeftAtUtc.HasValue)
-                {
-                    var from = visit.EnteredAtUtc > filter.StartUtc ? visit.EnteredAtUtc : filter.StartUtc;
-                    var to = visit.LeftAtUtc.Value < filter.EndUtc ? visit.LeftAtUtc.Value : filter.EndUtc;
-                    if (to > from)
-                    {
-                        seconds = (long)(to - from).TotalSeconds;
-                    }
-                }
+                StaffId = v.StaffId,
+                DisplayName = v.DisplayName,
+                OfficeName = v.OfficeName,
+                EnteredAtUtc = v.EnteredAtUtc,
+                LeftAtUtc = v.LeftAtUtc,
+                IsAutoClosed = v.IsAutoClosed,
+                IsManual = v.IsManual,
+                Kind = KindOf(v),
+                Seconds = SecondsInRange(v, filter, nowUtc)
+            }).ToList();
 
-                details.Add(new VisitDetail
-                {
-                    StaffId = visit.StaffId,
-                    DisplayName = visit.DisplayName,
-                    OfficeName = visit.OfficeName,
-                    EnteredAtUtc = visit.EnteredAtUtc,
-                    LeftAtUtc = visit.LeftAtUtc,
-                    IsAutoClosed = visit.IsAutoClosed,
-                    ContributionSeconds = seconds
-                });
-            }
-
-            var rows = visits
+            var rows = list
                 .GroupBy(v => new { v.StaffId, v.OfficeId })
                 .Select(g =>
                 {
-                    var first = g.First();
-                    var staffId = g.Key.StaffId;
-                    var officeName = first.OfficeName;
-                    var groupDetails = details.Where(d => d.StaffId == staffId && d.OfficeName == officeName).ToList();
-
+                    var verified = g.Where(v => KindOf(v) == VisitKind.Verified).ToList();
+                    var inside = g.Where(v => KindOf(v) == VisitKind.Inside).ToList();
                     return new StatisticsRow
                     {
-                        StaffId = staffId,
-                        DisplayName = first.DisplayName,
+                        StaffId = g.Key.StaffId,
+                        DisplayName = g.First().DisplayName,
                         OfficeId = g.Key.OfficeId,
-                        OfficeName = officeName,
-                        ClosedVisitCount = g.Count(v => v.LeftAtUtc.HasValue),
-                        TotalSeconds = groupDetails.Sum(d => d.ContributionSeconds),
-                        OpenVisitCount = g.Count(v => !v.LeftAtUtc.HasValue)
+                        OfficeName = g.First().OfficeName,
+                        ClosedVisitCount = verified.Count,
+                        TotalSeconds = verified.Sum(v => SecondsInRange(v, filter, nowUtc)),
+                        IncompleteVisitCount = g.Count(v => KindOf(v) == VisitKind.Unverified),
+                        OpenVisitCount = inside.Count,
+                        OpenSeconds = inside.Sum(v => SecondsInRange(v, filter, nowUtc))
                     };
                 })
                 .OrderBy(r => r.DisplayName)
@@ -98,6 +88,21 @@ namespace RfidEntryTracking.Statistics
                 .ToList();
 
             return new StatisticsResult(rows, details);
+        }
+
+        private static VisitKind KindOf(VisitRecord visit)
+        {
+            if (!visit.LeftAtUtc.HasValue) { return VisitKind.Inside; }
+            return visit.IsAutoClosed ? VisitKind.Unverified : VisitKind.Verified;
+        }
+
+        // Part of the visit that falls inside [StartUtc, EndUtc). An open visit lasts until "now".
+        private static long SecondsInRange(VisitRecord visit, StatisticsFilter filter, DateTime nowUtc)
+        {
+            var end = visit.LeftAtUtc ?? nowUtc;
+            var from = visit.EnteredAtUtc > filter.StartUtc ? visit.EnteredAtUtc : filter.StartUtc;
+            var to = end < filter.EndUtc ? end : filter.EndUtc;
+            return to > from ? (long)(to - from).TotalSeconds : 0;
         }
     }
 }

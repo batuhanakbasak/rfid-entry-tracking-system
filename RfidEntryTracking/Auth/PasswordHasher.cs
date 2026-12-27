@@ -7,6 +7,16 @@ namespace RfidEntryTracking.Auth
     {
         public const string Pbkdf2Sha256 = "PBKDF2-SHA256";
         private const int HashLength = 32;
+        private const int SaltLength = 16;
+        public const int DefaultIterations = 600000;
+
+        // A fresh random salt for every password that is stored.
+        public static byte[] NewSalt()
+        {
+            var salt = new byte[SaltLength];
+            using (var rng = RandomNumberGenerator.Create()) { rng.GetBytes(salt); }
+            return salt;
+        }
 
         public static byte[] Hash(string password, byte[] salt, int iterations)
         {

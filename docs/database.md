@@ -2,6 +2,9 @@
 
 Durum: Önerilen MSSQL veri modeli. Bu dosya migration çalıştırmaz; SQL kurulum betiği değildir.
 
+> **Not (güncel durum):** Bu belge ilk tasarım önerisidir; uygulanan sürüm şu tablolardan oluşur: SchemaVersions, Offices, Staff, Cards, Devices, Attendance, Admins ve (migration 003 ile) AttendanceAudit; güncel şema sürümü 4'tür (bkz. [../database/migrations/README.md](../database/migrations/README.md)). MovementDialog, Viewer rolü, ScanEvents/MovementEvents ve BootId/ACK protokolü gibi öğeler **uygulanmamıştır**. Gerçek durum için [handoffs.md](handoffs.md) ve `database/schema/001_initial_schema.sql` dosyasına bakın.
+
+
 Motor ve araç standardı: Microsoft SQL Server 2022 Express (16.x), yönetim için SSMS 22.11.3. Kullanıcının bilgisayarında doğrulanmış yerel kurulum: instance `SQLEXPRESS` (`.\SQLEXPRESS`), Windows Authentication, motor sürümü 16.0.1000.6 RTM. Bu değerler diğer makinelerde doğrulanmış değildir. Uygulama veritabanı henüz oluşturulmamıştır. Ayrıntılar için [development.md](development.md).
 
 ## 1. El çiziminden ilişkisel modele geçiş

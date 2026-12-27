@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.IO.Ports;
 using System.Linq;
 using System.Text;
@@ -12,6 +11,7 @@ namespace RfidEntryTracking.Services
     // Events are raised on background threads: forms must marshal with BeginInvoke.
     public sealed class SerialDeviceService : IDisposable
     {
+        private const string Source = "SerialDeviceService";
         private const int BaudRate = 9600;
         private const int ReadyTimeoutMs = 8000;   // ESP8266 may reboot when the port opens
         private const int HelloIntervalMs = 700;
@@ -34,7 +34,6 @@ namespace RfidEntryTracking.Services
 
         public event EventHandler<string> CardScanned;                // UID
         public event EventHandler<bool> ConnectionStateChanged;       // true = connected
-        public event EventHandler<string> MessageReceived;            // raw line
         public event EventHandler<string> SerialError;                // text
 
         public bool IsConnected { get { lock (_sync) { return _isConnected; } } }
@@ -46,8 +45,9 @@ namespace RfidEntryTracking.Services
             {
                 return SerialPort.GetPortNames().OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToArray();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Logger.Error(Source, "Could not list COM ports", ex);
                 return new string[0];
             }
         }
@@ -57,7 +57,7 @@ namespace RfidEntryTracking.Services
         {
             if (string.IsNullOrWhiteSpace(portName))
             {
-                RaiseError("COM port seçilmedi.");
+                RaiseError("No COM port selected.");
                 return false;
             }
 
@@ -102,7 +102,7 @@ namespace RfidEntryTracking.Services
 
                 if (!signal.Task.IsCompleted)
                 {
-                    throw new TimeoutException("Cihazdan READY yanıtı alınamadı.");
+                    throw new TimeoutException("No READY reply from the device.");
                 }
 
                 lock (_sync)
@@ -111,8 +111,11 @@ namespace RfidEntryTracking.Services
                     _connectedPort = portName;
                     _connecting = false;
                     _readySignal = null;
+                    // One timer at a time: a leftover one from an earlier connection is disposed here.
+                    if (_presenceTimer != null) { _presenceTimer.Dispose(); }
+                    _presenceTimer = new Timer(CheckPortPresent, null, 1000, 1000);
                 }
-                _presenceTimer = new Timer(CheckPortPresent, null, 1000, 1000);
+                Logger.Info(Source, "Connected to " + portName);
                 RaiseState(true);
                 return true;
             }
@@ -134,22 +137,26 @@ namespace RfidEntryTracking.Services
         {
             bool wasConnected;
             SerialPort port;
+            Timer timer;
             lock (_sync)
             {
                 wasConnected = _isConnected;
                 port = _port;
+                timer = _presenceTimer;
                 _port = null;
+                _presenceTimer = null;
                 _isConnected = false;
                 _connectedPort = null;
                 _connecting = false;
             }
 
-            var timer = _presenceTimer;
-            _presenceTimer = null;
             if (timer != null) { timer.Dispose(); }
-
             CloseQuietly(port);
-            if (wasConnected) { RaiseState(false); }
+            if (wasConnected)
+            {
+                Logger.Info(Source, "Disconnected");
+                RaiseState(false);
+            }
         }
 
         // Sends one protocol command (KNOWN, UNKNOWN_CARD, CARD_SAVED). False on failure.
@@ -157,7 +164,7 @@ namespace RfidEntryTracking.Services
         {
             if (!SerialMessageParser.IsAllowedCommand(command))
             {
-                RaiseError("Desteklenmeyen komut: " + command);
+                RaiseError("Unsupported command: " + command);
                 return false;
             }
 
@@ -202,9 +209,9 @@ namespace RfidEntryTracking.Services
                     HandleLine(line);
                 }
             }
-            catch (Exception ex) when (ex is IOException || ex is InvalidOperationException
-                || ex is UnauthorizedAccessException || ex is TimeoutException)
+            catch (Exception ex)
             {
+                // This runs on a SerialPort thread: an unhandled exception here would end the process.
                 RaiseError(ex.Message);
                 FailConnection();
             }
@@ -212,8 +219,6 @@ namespace RfidEntryTracking.Services
 
         private void HandleLine(string line)
         {
-            Raise(MessageReceived, line);
-
             if (SerialMessageParser.IsReady(line))
             {
                 TaskCompletionSource<bool> signal;
@@ -231,7 +236,7 @@ namespace RfidEntryTracking.Services
 
         private void OnErrorReceived(object sender, SerialErrorReceivedEventArgs e)
         {
-            RaiseError("Seri port hatası: " + e.EventType);
+            RaiseError("Serial port error: " + e.EventType);
         }
 
         // Unplugging USB does not always raise an event, so check the port list.
@@ -240,7 +245,7 @@ namespace RfidEntryTracking.Services
             var name = ConnectedPort;
             if (name != null && !GetAvailablePorts().Contains(name, StringComparer.OrdinalIgnoreCase))
             {
-                RaiseError(name + " bağlantısı koptu.");
+                RaiseError(name + " connection lost.");
                 FailConnection();
             }
         }
@@ -260,22 +265,26 @@ namespace RfidEntryTracking.Services
                 port.ErrorReceived -= OnErrorReceived;
                 if (port.IsOpen) { port.Close(); }
             }
-            catch (Exception) { /* device already gone */ }
+            catch (Exception ex) { Logger.Warn(Source, "Closing the port failed (device probably unplugged): " + ex.Message); }
             finally
             {
-                try { port.Dispose(); } catch (Exception) { }
+                try { port.Dispose(); } catch (Exception ex) { Logger.Warn(Source, "Disposing the port failed: " + ex.Message); }
             }
         }
 
         private void RaiseState(bool connected) { Raise(ConnectionStateChanged, connected); }
-        private void RaiseError(string text) { Raise(SerialError, text); }
+        private void RaiseError(string text)
+        {
+            Logger.Error(Source, text);
+            Raise(SerialError, text);
+        }
 
         // A subscriber that throws must not take the reader thread down.
         private void Raise<T>(EventHandler<T> handler, T args)
         {
             if (handler == null) { return; }
             try { handler(this, args); }
-            catch (Exception) { }
+            catch (Exception ex) { Logger.Error(Source, "An event subscriber threw an exception", ex); }
         }
     }
 }

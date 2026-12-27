@@ -289,6 +289,7 @@
             this.Controls.Add(this.pnlFilters);
             this.MinimumSize = new System.Drawing.Size(1000, 600);
             this.Name = "StatisticsForm";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Statistics";
             this.Load += new System.EventHandler(this.StatisticsForm_Load);
             this.pnlFilters.ResumeLayout(false);

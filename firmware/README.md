@@ -1,28 +1,35 @@
 # firmware
 
-Donanım tarafı kaynaklarının yeri. Sorumlu: Hüseyin.
+Donanım tarafı kaynakları. Sorumlu: Hüseyin.
 
-Durum: Henüz firmware kaynağı yoktur.
+Durum: Gerçek firmware kaynağı [esp8266/rfid_reader/rfid_reader.ino](esp8266/rfid_reader/rfid_reader.ino) dosyasındadır (ekip tarafından kullanılan sürüm olduğu doğrulandı).
 
 ## Donanım
 
 - ESP8266 NodeMCU
 - MFRC522/RC522 RFID okuyucu
-- RGB LED
-- Bilgisayarla bağlantı: USB üzerinden seri port
+- İki LED: **D1 yeşil**, **D2 mavi** (D0 kullanılmaz)
+- Bilgisayarla bağlantı: USB seri port, 9600 baud
 
-## Klasörler
+**Kırmızı LED yoktur** (fiziksel olarak arızalı). Firmware ve uygulama kırmızı LED varsaymaz.
 
-| Klasör | Amaç |
-|---|---|
-| [esp8266/](esp8266/README.md) | ESP8266 kaynakları |
+## Seri protokol
 
-Firmware, WinForms projesine (`RfidEntryTracking/`) eklenmez.
+Satır tabanlı, her mesaj `\n` ile biter.
 
-## İlgili belgeler
+| Yön | Mesaj | Anlamı | LED |
+|---|---|---|---|
+| Cihaz → PC | `READY` | Cihaz açıldı / `HELLO`'ya cevap | – |
+| PC → Cihaz | `HELLO` | Cihaz var mı? | – |
+| Cihaz → PC | `SCAN\|<UID>` | Kart okundu (büyük harf HEX) | – |
+| PC → Cihaz | `KNOWN` | Doğrulanmış kart, giriş/çıkış kaydedildi | yeşil (D1), 1 sn |
+| PC → Cihaz | `CARD_SAVED` | Yeni kart kaydedildi | yeşil (D1), 1 sn |
+| PC → Cihaz | `UNKNOWN_CARD` | Kayıtsız kart | mavi (D2), 1 sn |
 
-- [../docs/handoffs.md](../docs/handoffs.md) — seri haberleşme sözleşmesi (öneri, protokol v1)
-- [../docs/team.md](../docs/team.md) — görev dağılımı
-- [../docs/development.md](../docs/development.md) — geliştirme ortamı
+Pasif kart, veritabanı hatası veya reddedilen işlemde uygulama cihaza **hiçbir başarı komutu göndermez**; durum Dashboard'da gösterilir ve log'a yazılır.
 
-Kesin pinler, baud rate, ESP8266 core ve MFRC522 kütüphane sürümleri: Belirlenecek.
+## Doğrulanmayanlar
+
+Gerçek okuyucu ve LED davranışı bu repodaki otomatik testlerle sınanmamıştır; donanım testi elle yapılmalıdır (bkz. [../docs/demo.md](../docs/demo.md)).
+
+İlgili: [../docs/handoffs.md](../docs/handoffs.md)

@@ -150,7 +150,7 @@ namespace RfidEntryTracking.Data
             using (var cmd = new SqlCommand(
                 "DECLARE @Chip VARCHAR(32) = 'USB-OFFICE-' + CAST(@OfficeId AS VARCHAR(10)); " +
                 "IF NOT EXISTS (SELECT 1 FROM dbo.Devices WITH (UPDLOCK, HOLDLOCK) WHERE ChipId = @Chip) " +
-                "  INSERT INTO dbo.Devices (ChipId, OfficeId, Name) VALUES (@Chip, @OfficeId, N'USB Okuyucu'); " +
+                "  INSERT INTO dbo.Devices (ChipId, OfficeId, Name) VALUES (@Chip, @OfficeId, N'USB Reader'); " +
                 "SELECT DeviceId FROM dbo.Devices WHERE ChipId = @Chip", c, tx))
             {
                 cmd.Parameters.Add("@OfficeId", SqlDbType.Int).Value = officeId;

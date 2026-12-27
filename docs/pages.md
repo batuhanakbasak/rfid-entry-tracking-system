@@ -2,7 +2,7 @@
 
 Durum: El yazısı ekran notlarına göre önerilen WinForms tasarımı. 'Page' kavramı masaüstünde her ana ekran için ayrı bir Form sınıfı olarak uygulanır.
 
-Mevcut durum: Beş form (LoginForm, DashboardForm, ManagementForm, StatisticsForm, MovementDialog) `RfidEntryTracking/Forms/` altında oluşturulmuştur ve şu anda tamamen boştur. Navigasyon, giriş doğrulaması ve popup açma davranışı henüz uygulanmamıştır; aşağıdaki akışlar planlanan kullanımı anlatır.
+Mevcut durum: Dört form (LoginForm, DashboardForm, ManagementForm, StatisticsForm) çalışır durumdadır; MovementDialog kaldırıldı (okutma otomatik giriş/çıkış yapar, onay penceresi yoktur). Aşağıdaki metin ilk tasarımı anlatır; uygulanan davranış için [handoffs.md](handoffs.md) Bölüm 5.
 
 ## 1. Ekran haritası
 

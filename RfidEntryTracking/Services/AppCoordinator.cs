@@ -1,12 +1,11 @@
 using System;
-using System.Data.SqlClient;
 using System.Threading;
 using System.Threading.Tasks;
 using RfidEntryTracking.Data;
 
 namespace RfidEntryTracking.Services
 {
-    public enum AppMode { Attendance, Enrollment, Paused }
+    public enum AppMode { Attendance, Enrollment }
 
     public class ScanResultEventArgs : EventArgs
     {
@@ -19,8 +18,16 @@ namespace RfidEntryTracking.Services
 
     // The only subscriber of SerialDeviceService.CardScanned, so one scan is handled once.
     // Modes live here only; the Arduino never hears about them.
+    //
+    // Enrollment ("Read Card" on the Cards tab):
+    //  - waits at most the timeout (30 s), then falls back to Attendance on its own;
+    //  - hands over the FIRST card only; later cards are ignored until Read Card is pressed again;
+    //  - never writes attendance: while enrolling, a tap only fills the UID box.
     public sealed class AppCoordinator
     {
+        private const string Source = "AppCoordinator";
+        public const int DefaultEnrollmentTimeoutMs = 30 * 1000;
+
         private static readonly Lazy<AppCoordinator> LazyInstance =
             new Lazy<AppCoordinator>(() => new AppCoordinator());
 
@@ -31,18 +38,20 @@ namespace RfidEntryTracking.Services
         private readonly CardService _cardService = new CardService();
         private readonly AttendanceService _attendance = new AttendanceService();
         private AppMode _mode = AppMode.Attendance;
-        private AppMode _previousMode = AppMode.Attendance;
+        private bool _enrollmentCardTaken;
+        private int _enrollmentId;          // identifies one Read Card session, so a stale timer does nothing
+        private Timer _enrollmentTimer;
         private int _busy;
         private bool _started;
 
-        private AppCoordinator() { }
+        private AppCoordinator()
+        {
+        }
 
         public event EventHandler<ScanResultEventArgs> ScanProcessed;   // Attendance result
         public event EventHandler<string> EnrollmentCardRead;           // UID for the form
-        public event EventHandler<AppMode> ModeChanged;
-        public event EventHandler AttendanceChanged;                    // visits opened/closed (scan or auto)
-
-        public AppMode Mode { get { lock (_sync) { return _mode; } } }
+        public event EventHandler<EventArgs> EnrollmentTimedOut;        // waited too long, back to Attendance
+        public event EventHandler<EventArgs> AttendanceChanged;         // visits opened/closed (scan or auto)
 
         public void Start()
         {
@@ -56,38 +65,65 @@ namespace RfidEntryTracking.Services
             _attendance.StartAutoCheckout();
         }
 
-        public void SetMode(AppMode mode)
+        // Starts a new Read Card session: a previous one (and its timer) is replaced.
+        public void BeginEnrollment()
         {
             lock (_sync)
             {
-                if (_mode == mode) { return; }
-                _previousMode = _mode;
-                _mode = mode;
+                StopEnrollmentTimer();
+                _mode = AppMode.Enrollment;
+                _enrollmentCardTaken = false;
+                var id = ++_enrollmentId;
+                _enrollmentTimer = new Timer(_ => EnrollmentExpired(id), null, DefaultEnrollmentTimeoutMs, Timeout.Infinite);
             }
-            Notify(ModeChanged, mode);
         }
 
-        public void BeginEnrollment() { SetMode(AppMode.Enrollment); }
-
-        // Back to whatever mode was active before enrollment started.
+        // Back to normal attendance (Add/Update/Clear, tab change, form closed, cancel).
         public void EndEnrollment()
         {
-            AppMode back;
             lock (_sync)
             {
-                if (_mode != AppMode.Enrollment) { return; }
-                back = _previousMode == AppMode.Enrollment ? AppMode.Attendance : _previousMode;
+                StopEnrollmentTimer();
+                _mode = AppMode.Attendance;
+                _enrollmentCardTaken = false;
             }
-            SetMode(back);
+        }
+
+        private void EnrollmentExpired(int id)
+        {
+            lock (_sync)
+            {
+                if (id != _enrollmentId || _mode != AppMode.Enrollment) { return; }
+                StopEnrollmentTimer();
+                _mode = AppMode.Attendance;
+                _enrollmentCardTaken = false;
+            }
+            Logger.Info(Source, "Enrollment timed out; back to attendance mode.");
+            Notify(EnrollmentTimedOut, EventArgs.Empty);
+        }
+
+        private void StopEnrollmentTimer()
+        {
+            var timer = _enrollmentTimer;
+            _enrollmentTimer = null;
+            if (timer != null) { timer.Dispose(); }
         }
 
         // Public so it can be exercised without hardware.
         public void HandleCardScanned(string uid)
         {
-            AppMode mode = Mode;
-            if (mode == AppMode.Paused) { return; }
+            bool enrolling;
+            lock (_sync)
+            {
+                enrolling = _mode == AppMode.Enrollment;
+                if (enrolling)
+                {
+                    if (_enrollmentCardTaken) { return; } // a second card must not overwrite the first
+                    _enrollmentCardTaken = true;
+                }
+            }
 
-            if (mode == AppMode.Enrollment)
+            if (enrolling)
             {
                 Notify(EnrollmentCardRead, uid); // no verification, no SQL write
                 return;
@@ -95,39 +131,67 @@ namespace RfidEntryTracking.Services
 
             // Drop scans that arrive while the previous one is still being checked.
             if (Interlocked.CompareExchange(ref _busy, 1, 0) != 0) { return; }
-            Task.Run(() =>
+            Task.Run(() => ProcessAttendanceScan(uid));
+        }
+
+        private void ProcessAttendanceScan(string uid)
+        {
+            try
             {
+                string staffName = null;
+                var result = CardVerification.Error;
+                AttendanceResult attendance = null;
                 try
                 {
-                    string staffName;
-                    var result = _cardService.Verify(uid, out staffName);
-                    AttendanceResult attendance = null;
+                    result = _cardService.Verify(uid, out staffName);
                     if (result == CardVerification.Known)
                     {
-                        try { attendance = _attendance.Record(uid); }
-                        catch (Exception ex) when (ex is SqlException || ex is InvalidOperationException)
-                        {
-                            result = CardVerification.Error; // not recorded: no success message to the device
-                        }
-                    }
-
-                    var command = CardService.CommandFor(result);
-                    if (command != null) { _serial.SendCommand(command); }
-                    Notify(ScanProcessed, new ScanResultEventArgs
-                    {
-                        Uid = uid, Result = result, StaffName = staffName,
-                        Attendance = attendance, TimeLocal = DateTime.Now
-                    });
-                    if (attendance != null && attendance.Outcome != AttendanceOutcome.Duplicate)
-                    {
-                        Notify(AttendanceChanged, EventArgs.Empty);
+                        attendance = _attendance.Record(uid);
                     }
                 }
-                finally
+                catch (Exception ex)
                 {
-                    Interlocked.Exchange(ref _busy, 0);
+                    // Database offline or any unexpected failure: nothing was recorded,
+                    // so no success message may reach the device.
+                    result = CardVerification.Error;
+                    attendance = null;
+                    Logger.Error(Source, "Scan could not be processed (UID " + uid + ")", ex);
                 }
-            });
+
+                LogRejection(uid, result, staffName);
+
+                var command = CardService.CommandFor(result);
+                if (command != null) { _serial.SendCommand(command); }
+                Notify(ScanProcessed, new ScanResultEventArgs
+                {
+                    Uid = uid, Result = result, StaffName = staffName,
+                    Attendance = attendance, TimeLocal = DateTime.Now
+                });
+                if (attendance != null && attendance.Outcome != AttendanceOutcome.Duplicate)
+                {
+                    Notify(AttendanceChanged, EventArgs.Empty);
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(Source, "Unexpected error while handling a scan", ex);
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _busy, 0);
+            }
+        }
+
+        private static void LogRejection(string uid, CardVerification result, string staffName)
+        {
+            if (result == CardVerification.Unknown)
+            {
+                Logger.Warn(Source, "Rejected: unknown card " + uid);
+            }
+            else if (result == CardVerification.Inactive)
+            {
+                Logger.Warn(Source, "Rejected: inactive card or staff, card " + uid + " (" + staffName + ")");
+            }
         }
 
         public int CountInside()
@@ -135,16 +199,12 @@ namespace RfidEntryTracking.Services
             return _attendance.CountInside();
         }
 
-        private void Notify(EventHandler handler, EventArgs args)
-        {
-            if (handler == null) { return; }
-            try { handler(this, args); } catch (Exception) { }
-        }
-
+        // A subscriber that throws must not break the scan thread.
         private void Notify<T>(EventHandler<T> handler, T args)
         {
             if (handler == null) { return; }
-            try { handler(this, args); } catch (Exception) { }
+            try { handler(this, args); }
+            catch (Exception ex) { Logger.Error(Source, "An event subscriber threw an exception", ex); }
         }
     }
 }

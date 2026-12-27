@@ -22,6 +22,9 @@ namespace RfidEntryTracking
             Color.FromArgb(50, 180, 70), Color.FromArgb(240, 190, 0), Color.FromArgb(225, 50, 50)
         };
 
+        // One shared font for the pie labels; creating one per point would leak GDI handles.
+        private static readonly Font PieLabelFont = new Font("Segoe UI", 9F, FontStyle.Bold);
+
         private StatisticsResult _lastResult;
         private StatisticsFilter _lastFilter;
 
@@ -35,6 +38,7 @@ namespace RfidEntryTracking
             _statisticsService = statisticsService;
             _exportService = exportService;
             InitializeComponent();
+            Theme.Apply(this);
             ConfigureChart();
             SetDefaultRange();
         }
@@ -50,7 +54,7 @@ namespace RfidEntryTracking
             var area = chartHours.ChartAreas[0];
             area.AxisX.Interval = 1;
             area.AxisX.MajorGrid.Enabled = false;
-            area.AxisY.Title = "Hours";
+            area.AxisY.Title = "Verified hours";
 
             var series = chartHours.Series[0];
             series.ChartType = SeriesChartType.Column;
@@ -63,29 +67,20 @@ namespace RfidEntryTracking
 
         private void ConfigurePie()
         {
-            var area = chartPie.ChartAreas[0];
-            area.Area3DStyle.Enable3D = true;
-            area.Area3DStyle.Inclination = 40;
-            area.Area3DStyle.Rotation = 20;
-
             var series = chartPie.Series[0];
             series.ChartType = SeriesChartType.Pie;
             series.IsValueShownAsLabel = true;
             series.Label = "#PERCENT{P0}";
             series["PieLabelStyle"] = "Inside";
             series["PieStartAngle"] = "270";
-            chartPie.Titles.Add("Hours per person");
+            chartPie.Titles.Add("Verified hours per person");
         }
 
-        /// <summary>Default range: previous calendar week (Monday - Sunday).</summary>
+        /// <summary>Default range: the last 7 days, ending today (computer date). Both pickers stay editable.</summary>
         private void SetDefaultRange()
         {
-            var today = DateTime.Today;
-            var daysSinceMonday = ((int)today.DayOfWeek + 6) % 7;
-            var thisMonday = today.AddDays(-daysSinceMonday);
-
-            dtpStart.Value = thisMonday.AddDays(-7);
-            dtpEnd.Value = thisMonday.AddDays(-1);
+            dtpEnd.Value = DateTime.Today;
+            dtpStart.Value = DateTime.Today.AddDays(-7);
         }
 
         private async System.Threading.Tasks.Task LoadFilterOptionsAsync()
@@ -176,9 +171,11 @@ namespace RfidEntryTracking
                 {
                     Person = r.DisplayName,
                     Office = r.OfficeName,
-                    ClosedVisits = r.ClosedVisitCount,
-                    TotalHours = r.TotalHours.ToString("0.00", CultureInfo.CurrentCulture),
-                    OpenVisits = r.OpenVisitCount
+                    VerifiedVisits = r.ClosedVisitCount,
+                    VerifiedTime = DurationFormat.HoursMinutes(r.TotalSeconds),
+                    Incomplete = r.IncompleteVisitCount,
+                    InsideNow = r.OpenVisitCount,
+                    InsideSoFar = r.OpenVisitCount == 0 ? "-" : DurationFormat.HoursMinutes(r.OpenSeconds)
                 })
                 .ToList();
 
@@ -188,47 +185,65 @@ namespace RfidEntryTracking
                     Person = d.DisplayName,
                     Office = d.OfficeName,
                     Entry = d.EnteredAtUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture),
-                    Exit = d.LeftAtUtc.HasValue
-                        ? d.LeftAtUtc.Value.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)
-                            + (d.IsAutoClosed ? " (AUTO_OUT)" : "")
-                        : "Inside",
-                    Hours = (d.ContributionSeconds / 3600.0).ToString("0.00", CultureInfo.CurrentCulture)
+                    Exit = ExitText(d),
+                    Type = KindText(d),
+                    Time = d.Kind == VisitKind.Unverified ? "-" : DurationFormat.HoursMinutes(d.Seconds)
                 })
                 .ToList();
 
-            SetHeaders(gridSummary, "Person", "Office", "Closed Visits", "Total Hours", "Open Visits");
-            SetHeaders(gridDetails, "Person", "Office", "Entry", "Exit", "Hours in Range");
+            SetHeaders(gridSummary, "Person", "Office", "Verified visits", "Verified time (h:mm)",
+                "Incomplete (AUTO_OUT)", "Inside now", "Inside so far (h:mm)");
+            SetHeaders(gridDetails, "Person", "Office", "Entry", "Exit", "Type", "Time in range (h:mm)");
 
             var perStaff = result.Rows
                 .GroupBy(r => r.DisplayName)
-                .Select(g => new { Name = g.Key, Hours = g.Sum(r => r.TotalHours) })
+                .Select(g => new { Name = g.Key, Seconds = g.Sum(r => r.TotalSeconds) })
                 .ToList();
 
             chartHours.Series[0].Points.Clear();
             foreach (var item in perStaff)
             {
-                chartHours.Series[0].Points.AddXY(item.Name, Math.Round(item.Hours, 2));
+                var index = chartHours.Series[0].Points.AddXY(item.Name, Math.Round(item.Seconds / 3600.0, 2));
+                chartHours.Series[0].Points[index].Label = DurationFormat.HoursMinutes(item.Seconds);
             }
 
-            var totalHours = perStaff.Sum(p => p.Hours);
+            var totalSeconds = perStaff.Sum(p => p.Seconds);
             chartPie.Series[0].Points.Clear();
-            foreach (var item in perStaff.Where(p => p.Hours > 0))
+            foreach (var item in perStaff.Where(p => p.Seconds > 0))
             {
-                var hours = Math.Round(item.Hours, 2);
-                var index = chartPie.Series[0].Points.AddXY(item.Name, hours);
+                var index = chartPie.Series[0].Points.AddXY(item.Name, Math.Round(item.Seconds / 3600.0, 2));
                 var point = chartPie.Series[0].Points[index];
                 point.Color = PieColors[index % PieColors.Length];
-                point.LegendText = item.Name + " (" + hours.ToString("0.00", CultureInfo.CurrentCulture) + " h)";
-                point.Label = "%" + (item.Hours / totalHours * 100).ToString("0", CultureInfo.CurrentCulture);
+                point.LegendText = item.Name + " (" + DurationFormat.HoursMinutes(item.Seconds) + ")";
+                point.Label = (100.0 * item.Seconds / totalSeconds).ToString("0", CultureInfo.CurrentCulture) + "%";
                 point.LabelForeColor = Color.White;
-                point.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-                point["Exploded"] = "true";
+                point.Font = PieLabelFont;
             }
 
             btnExport.Enabled = result.Rows.Count > 0;
+            var incomplete = result.Rows.Sum(r => r.IncompleteVisitCount);
+            var inside = result.Rows.Sum(r => r.OpenVisitCount);
             lblStatus.Text = result.Rows.Count == 0
                 ? "No records found in the selected range."
-                : result.Rows.Count + " rows listed.";
+                : result.Rows.Count + " rows. Incomplete AUTO_OUT visits: " + incomplete
+                  + " (not counted, correct them in Management > Review). Inside now: " + inside + ".";
+        }
+
+        private static string ExitText(VisitDetail d)
+        {
+            if (!d.LeftAtUtc.HasValue) { return "Inside"; }
+            var text = d.LeftAtUtc.Value.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+            return text + (d.IsAutoClosed ? " (AUTO_OUT)" : d.IsManual ? " (MANUAL)" : "");
+        }
+
+        private static string KindText(VisitDetail d)
+        {
+            switch (d.Kind)
+            {
+                case VisitKind.Unverified: return "Unverified (not counted)";
+                case VisitKind.Inside: return "Inside now";
+                default: return d.IsManual ? "Verified (manual)" : "Verified (card)";
+            }
         }
 
         private static void SetHeaders(DataGridView grid, params string[] headers)

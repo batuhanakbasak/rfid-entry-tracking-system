@@ -45,7 +45,7 @@ namespace RfidEntryTracking.Data
                             LeftAtUtc = reader.IsDBNull(7)
                                 ? (DateTime?)null
                                 : DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc),
-                            IsAutoClosed = !reader.IsDBNull(8) && reader.GetString(8) == "auto"
+                            LeftReason = reader.IsDBNull(8) ? null : reader.GetString(8)
                         });
                     }
                 }

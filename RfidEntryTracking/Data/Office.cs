@@ -8,7 +8,7 @@
 
         public bool IsActive
         {
-            get { return Status == OfficeRepository.StatusActive; }
+            get { return Status == RecordStatus.Active; }
         }
     }
 }

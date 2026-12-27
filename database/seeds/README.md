@@ -5,6 +5,8 @@ Yalnızca geliştirme ve test için kullanılacak örnek veriler. Bu klasördeki
 | Dosya | İçerik |
 |---|---|
 | [001_dev_admin.sql](001_dev_admin.sql) | Uygulamaya giriş için tek bir test admini |
+| [002_demo_data.sql](002_demo_data.sql) | Sunum için demo veri (3 `Demo ...` ofisi, 8 personel, `DE0000xx` kartları, ~6 günlük geçmiş, 2 AUTO_OUT, 1 manuel düzeltme, 3 içeride kişi) |
+| [003_demo_data_cleanup.sql](003_demo_data_cleanup.sql) | Yalnızca demo satırlarını siler |
 
 ## Test admini
 
@@ -39,8 +41,18 @@ Script tekrar çalıştırılabilir; `test_admin` zaten varsa hiçbir şey yapma
 
 ## Neler denendi
 
-Hash'in `TestAdmin123!` şifresine ait olduğu PBKDF2-SHA256 ile elle hesaplanarak doğrulanmıştır. Docker'daki SQL Server 2022 Express'te satır eklendi ve alan uzunlukları doğru çıktı. **Denenmedi:** uygulamanın Login koduyla gerçek bir giriş (Login henüz yazılmadı) ve Windows'ta SQL Server Express.
+Hash'in `TestAdmin123!` şifresine ait olduğu PBKDF2-SHA256 ile elle hesaplanarak doğrulanmıştır; uygulama Login koduyla giriş yapılabilir. `setup_database.ps1 -UseDevAdmin` bu seed'i çalıştırır; `-UseDevAdmin` olmadan script kendi yöneticini oluşturur.
 
 ## Dikkat
 
 Repoya varsayılan parola konmaması ekip belgelerinde yazılı bir kuraldır ([../../docs/architecture.md](../../docs/architecture.md)). Bu dosya o kuralın bilinçli bir istisnasıdır: yalnızca geliştirme amaçlı, herkese açık ve uydurma bir hesap. Gerçek bir yönetici hesabı bu klasöre **asla** konmaz.
+
+## Demo verisi
+
+`002_demo_data.sql` migration 003'ten sonra çalıştırılır, tekrar çalıştırılabilir ve **mevcut gerçek kayıtlara dokunmaz** (yalnızca `Demo ` ile başlayan ofisler ve `DE` kartları ekler). Sunum sonrası `003_demo_data_cleanup.sql` yalnızca bu demo satırlarını kaldırır.
+
+```text
+sqlcmd -S .\SQLEXPRESS -d RfidEntryTracking -E -C -I -b -i database\seeds\002_demo_data.sql
+```
+
+Geçici bir veritabanında denendi: 3 ofis, 8 personel, 8 kart; tekrar çalıştırma ve temizleme beklendiği gibi. Gerçek `RfidEntryTracking` veritabanında çalıştırılmadı.

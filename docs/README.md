@@ -11,3 +11,6 @@
 | [database.md](database.md) | Önerilen MSSQL veri modelini, ilişkileri ve bütünlük kurallarını tanımlar. |
 | [pages.md](pages.md) | Uygulama sayfalarını ve kullanıcı akışlarını tanımlar. |
 | [handoffs.md](handoffs.md) | Ekip sorumluluklarını, servis sözleşmelerini, seri protokolü ve entegrasyon testlerini listeler. |
+| [setup.md](setup.md) | Başka bir Windows bilgisayarda kurulum, bağlantı dizesi, log konumu. |
+| [demo.md](demo.md) | Kısa canlı sunum senaryosu. |
+| [test-results.md](test-results.md) | Son otomatik test sonuçları ve yapılmayan testler. |

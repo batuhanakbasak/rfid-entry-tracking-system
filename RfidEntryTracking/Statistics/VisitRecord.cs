@@ -12,6 +12,8 @@ namespace RfidEntryTracking.Statistics
         public string OfficeName { get; set; }
         public DateTime EnteredAtUtc { get; set; }
         public DateTime? LeftAtUtc { get; set; }
-        public bool IsAutoClosed { get; set; }   // closed by the 24h auto checkout
+        public string LeftReason { get; set; }   // scan | auto | manual | null while open
+        public bool IsAutoClosed { get { return LeftReason == "auto"; } }   // closed by the 24h auto checkout
+        public bool IsManual { get { return LeftReason == "manual"; } }
     }
 }

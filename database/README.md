@@ -2,18 +2,21 @@
 
 SQL Server veritabanı kaynaklarının yeri. Sorumlu: Hüseyin.
 
-Durum: Başlangıç şeması ([schema/001_initial_schema.sql](schema/001_initial_schema.sql)) ve geliştirme için bir test admini ([seeds/001_dev_admin.sql](seeds/001_dev_admin.sql)) vardır. Migration henüz yoktur.
+Durum: Başlangıç şeması ([schema/001_initial_schema.sql](schema/001_initial_schema.sql)), migration'lar 002–004 ([migrations/](migrations/README.md)), geliştirme test admini ve demo veri ([seeds/](seeds/README.md)) ile kurulumu otomatikleştiren [setup_database.ps1](setup_database.ps1) bulunur. Güncel şema sürümü **4**; uygulama açılışta bunu kontrol eder.
 
-Bu belge, veritabanını kendi bilgisayarında **sıfırdan** kurmak isteyen herkes için adım adım rehberdir. Herkes kendi bilgisayarında kendi SQL Server'ını çalıştırır; ortak bir sunucu yoktur. Herkesin veritabanı aynı iki scriptle kurulur, bu yüzden tablolar herkeste aynı olur.
+Bu belge, veritabanını kendi bilgisayarında **sıfırdan** kurmak isteyen herkes için adım adım rehberdir. Herkes kendi bilgisayarında kendi SQL Server'ını çalıştırır; ortak bir sunucu yoktur. Herkesin veritabanı aynı scriptlerle kurulur, bu yüzden tablolar herkeste aynı olur.
 
-## Özet
+## Özet (önerilen yol)
 
-1. SQL Server 2022 Express ve SSMS'i kur
-2. SSMS ile `.\SQLEXPRESS`'e bağlan
-3. `RfidEntryTracking` veritabanını oluştur
-4. `schema/001_initial_schema.sql` scriptini çalıştır (tablolar)
-5. `seeds/001_dev_admin.sql` scriptini çalıştır (test admini)
-6. Uygulamada `test_admin` / `TestAdmin123!` ile giriş yap
+1. SQL Server 2022 Express'i kur (örnek adı `SQLEXPRESS`; `sqlcmd` onunla gelir). SSMS isteğe bağlıdır.
+2. Depo kökünde çalıştır:
+   ```text
+   powershell -ExecutionPolicy Bypass -File database\setup_database.ps1
+   ```
+   Script bağlantıyı kontrol eder, veritabanı yoksa oluşturur, **yalnızca eksik** schema/migration dosyalarını sırayla uygular ve yönetici yoksa ilk yöneticiyi oluşturur. Var olan veritabanını silmez, var olan yöneticinin şifresini değiştirmez, demo veriyi varsayılan olarak eklemez.
+3. Uygulamada oluşturduğun yönetici hesabıyla giriş yap.
+
+Parametreler, hata durumları ve başka bilgisayara kurulum: [../docs/setup.md](../docs/setup.md). Aşağıdaki bölümler aynı işi **elle** (SSMS veya `sqlcmd` ile) yapmayı anlatır.
 
 ## 1. Gerekli yazılımlar
 
@@ -89,9 +92,21 @@ Hata yoksa *Messages* sekmesinde sadece `Commands completed successfully` benzer
 SELECT name FROM sys.tables ORDER BY name;
 ```
 
-Yedi tablo dönmeli: `Admins`, `Attendance`, `Cards`, `Devices`, `Offices`, `SchemaVersions`, `Staff`.
+Yedi tablo dönmeli: `Admins`, `Attendance`, `Cards`, `Devices`, `Offices`, `SchemaVersions`, `Staff`. Migration 003 sekizinci tabloyu (`AttendanceAudit`) ekler.
 
 Script tekrar çalıştırılabilir; mevcut tabloları bozmaz. Tablolar ve kuralların açıklaması: [schema/README.md](schema/README.md).
+
+## 4b. Migration'ları uygula
+
+001'den sonra sırayla, aynı veritabanına karşı ([migrations/README.md](migrations/README.md)):
+
+```text
+sqlcmd -S .\SQLEXPRESS -d RfidEntryTracking -E -C -I -b -i database\migrations\002_attendance_leave_reason.sql
+sqlcmd -S .\SQLEXPRESS -d RfidEntryTracking -E -C -I -b -i database\migrations\003_attendance_manual_audit.sql
+sqlcmd -S .\SQLEXPRESS -d RfidEntryTracking -E -C -I -b -i database\migrations\004_attendance_manual_entry.sql
+```
+
+`-I` (QUOTED_IDENTIFIER açık) ve `-b` zorunludur. Kontrol: `SELECT Version FROM dbo.SchemaVersions ORDER BY 1;` → 1, 2, 3, 4.
 
 ## 5. Test adminini ekle
 
@@ -123,18 +138,20 @@ Burada iki farklı "kullanıcı" kavramı var, karıştırma:
 
 - Şifre bilerek herkese açık, uydurma bir geliştirme şifresidir.
 - Veritabanında şifre değil yalnızca **hash** saklanır (PBKDF2-SHA256, 600000 iterasyon, 16 bayt tuz, 32 bayt hash). Login kodu şifreyi aynı parametrelerle hash'leyip karşılaştırmalıdır.
-- Gerçek bir ortamda bu hesap kullanılmaz ve bu seed çalıştırılmaz.
-- Kendi admininin olmasını istersen `Admins`'e kendi kaydını ekleyebilirsin; ama şifre veya şifrenin hash'ini repoya koyma.
+- Gerçek bir ortamda bu hesap kullanılmaz ve bu seed çalıştırılmaz. Gerçek kullanım için `setup_database.ps1`'i `-UseDevAdmin` **olmadan** çalıştır: kendi kullanıcı adını ve şifreni sorar, aynı PBKDF2-SHA256 şemasıyla hash'leyip kaydeder.
+- Giriş yaptıktan sonra şifre **Dashboard > Change Password** ile değiştirilebilir. Seed ve script, var olan bir yöneticinin şifresine dokunmaz.
 
 ## Uygulamanın bağlantısı
 
-Uygulamanın veritabanına bağlanması henüz yazılmadı; `App.config` içinde bağlantı dizesi yoktur ve bu ekibin açık kararıdır ([../docs/development.md](../docs/development.md)). Yerel kurulumun tipik bağlantısı şuna benzer (öneri, repoda tanımlı değil):
+Uygulama `App.config` (derlenmiş hâliyle `RfidEntryTracking.exe.config`) içindeki `RfidEntryTracking` adlı bağlantı dizesini kullanır:
 
 ```text
-Server=.\SQLEXPRESS;Database=RfidEntryTracking;Integrated Security=True;TrustServerCertificate=True;
+Server=.\SQLEXPRESS;Database=RfidEntryTracking;Integrated Security=True;TrustServerCertificate=True;Connect Timeout=5;
 ```
 
-Parola veya gerçek bağlantı bilgisi içeren bir dize repoya yazılmaz.
+Farklı sunucu için yalnızca `Server=` değişir. Windows kimlik doğrulaması kullanıldığından uygulamayı açan Windows kullanıcısının SQL Server'da girişi ve veritabanında okuma/yazma yetkisi olmalıdır ([../docs/setup.md](../docs/setup.md) bölüm 4). Parola içeren bir bağlantı dizesi repoya yazılmaz.
+
+Uygulama açılışta `dbo.SchemaVersions` tablosundaki en büyük sürümü okur ve gerekli sürümden (4) düşükse İngilizce uyarı gösterip log'a yazar; veritabanını kendisi oluşturmaz veya değiştirmez.
 
 ## Veritabanını sıfırlamak
 
@@ -146,7 +163,7 @@ ALTER DATABASE RfidEntryTracking SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
 DROP DATABASE RfidEntryTracking;
 ```
 
-Sonra 3. adımdan başla.
+Sonra `setup_database.ps1`'i yeniden çalıştır (veya 3. adımdan elle başla).
 
 ## Sorun giderme
 
@@ -155,7 +172,7 @@ Sonra 3. adımdan başla.
 | `Wrong database. Connect to RfidEntryTracking first.` | Araç çubuğundaki veritabanı kutusundan `RfidEntryTracking` seç, tekrar çalıştır |
 | SSMS bağlanamıyor (*server not found*) | *Services*'te **SQL Server (SQLEXPRESS)** çalışıyor mu bak; instance adını kontrol et |
 | Sertifika hatası (*certificate chain not trusted*) | Bağlantı penceresinde *Trust Server Certificate* kutusunu işaretle |
-| `Cannot open database "RfidEntryTracking"` | Veritabanı henüz oluşturulmamış, 3. adımı yap |
+| `Cannot open database "RfidEntryTracking"` | Veritabanı henüz oluşturulmamış: `setup_database.ps1`'i çalıştır veya 3. adımı yap |
 | `Invalid object name 'dbo.Admins'` (seed hatası) | Önce 4. adımdaki şema scriptini çalıştır |
 | `INSERT failed ... QUOTED_IDENTIFIER` (sqlcmd ile) | `sqlcmd`'yi `-I` bayrağıyla çalıştır |
 
@@ -176,7 +193,9 @@ docker run -e 'ACCEPT_EULA=Y' -e 'MSSQL_SA_PASSWORD=<güçlü bir şifre>' -e 'M
 
 ## Doğrulama durumu
 
-Scriptler, Docker'daki SQL Server 2022 Express (16.0.4265.3, Linux) üzerinde denenmiştir. **Windows'ta `.\SQLEXPRESS` ve SSMS ile bu rehberin adımları henüz denenmedi.** Bu rehberi izleyen biri bir adımın farklı çıktığını görürse bu belgeyi düzeltmelidir. Uygulamanın Login kodu ile `test_admin` girişi de henüz denenmedi (Login yazılmadı).
+- 001 scripti Docker'daki SQL Server 2022 Express'te (Linux) denendi.
+- 2026-12-27: `.\SQLEXPRESS` (SQL Server 2022 Express 16.0, Windows) üzerinde `setup_database.ps1`, migration 003 ve 004 ayrı deneme veritabanlarında doğrulandı: sıfırdan kurulum, gerçek verinin yedekten geri yüklenmiş kopyasına migration uygulama, tekrar çalıştırma (veri değişmedi), mevcut yöneticiye dokunmama, hatalı sunucu / eksik sqlcmd / eksik kimlik bilgisi senaryoları. Ayrıntı: [../docs/test-results.md](../docs/test-results.md).
+- Henüz denenmedi: başka bir fiziksel bilgisayarda kurulum, farklı Windows kullanıcısıyla bağlanma, SSMS ile elle kurulum adımlarının her biri.
 
 ## Klasörler
 
@@ -185,6 +204,7 @@ Scriptler, Docker'daki SQL Server 2022 Express (16.0.4265.3, Linux) üzerinde de
 | [schema/](schema/README.md) | Başlangıç şema scriptleri |
 | [seeds/](seeds/README.md) | Yalnızca geliştirme/test için, kişisel veri içermeyen örnek veriler |
 | [migrations/](migrations/README.md) | Başlangıç şemasından sonraki sıralı SQL değişiklikleri |
+| [setup_database.ps1](setup_database.ps1) | Veritabanını kuran / eksik migration'ları uygulayan PowerShell scripti |
 
 ## İlgili belgeler
 

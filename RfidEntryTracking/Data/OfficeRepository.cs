@@ -7,9 +7,6 @@ namespace RfidEntryTracking.Data
 {
     public class OfficeRepository
     {
-        public const string StatusActive = "active";
-        public const string StatusInactive = "inactive";
-
         public List<Office> GetAll()
         {
             var offices = new List<Office>();
@@ -55,7 +52,7 @@ namespace RfidEntryTracking.Data
 
                 if (command.ExecuteNonQuery() == 0)
                 {
-                    throw new InvalidOperationException("Ofis bulunamadı. Liste yenilenmiş olabilir.");
+                    throw new InvalidOperationException("Office not found. The list may be out of date.");
                 }
             }
         }
@@ -70,7 +67,7 @@ namespace RfidEntryTracking.Data
 
                 if (command.ExecuteNonQuery() == 0)
                 {
-                    throw new InvalidOperationException("Ofis bulunamadı. Liste yenilenmiş olabilir.");
+                    throw new InvalidOperationException("Office not found. The list may be out of date.");
                 }
             }
         }
@@ -79,7 +76,7 @@ namespace RfidEntryTracking.Data
         {
             command.Parameters.Add("@Name", SqlDbType.NVarChar, 120).Value = name;
             command.Parameters.Add("@Status", SqlDbType.VarChar, 8).Value =
-                isActive ? StatusActive : StatusInactive;
+                RecordStatus.FromFlag(isActive);
         }
     }
 }

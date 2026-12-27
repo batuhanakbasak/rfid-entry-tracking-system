@@ -12,7 +12,7 @@ namespace RfidEntryTracking.Data
 
         public bool IsActive
         {
-            get { return Status == "active"; }
+            get { return Status == RecordStatus.Active; }
         }
     }
 }

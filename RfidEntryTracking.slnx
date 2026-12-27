@@ -7,6 +7,9 @@
     <File Path="docs/development.md" />
     <File Path="docs/handoffs.md" />
     <File Path="docs/pages.md" />
+    <File Path="docs/setup.md" />
+    <File Path="docs/demo.md" />
+    <File Path="docs/test-results.md" />
     <File Path="docs/team.md" />
   </Folder>
   <Project Path="RfidEntryTracking/RfidEntryTracking.csproj" Id="3279193c-2f61-43da-867b-d335e5949ddf" />

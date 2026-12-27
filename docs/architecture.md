@@ -2,6 +2,8 @@
 
 Sürüm: 0.1 — Tasarım önerisi, 31 Ekim 2026
 
+> **Not (güncel durum):** Bu belge ilk tasarım önerisidir; uygulanan sürüm daha sadedir. MovementDialog, Viewer rolü, ScanEvents/MovementEvents ve BootId/ACK protokolü gibi öğeler **uygulanmamıştır**. Gerçek durum için [handoffs.md](handoffs.md) ve `database/schema/001_initial_schema.sql` dosyasına bakın.
+
 Bu belge üç el yazısı taslaktan ve paylaşılan proje kontrol raporundan hazırlanmıştır. Kodun mevcut davranışını doğrulayan bir uygulama raporu değildir. Notlarda yer alan gereksinimler ile uygulama için önerilen kararlar aşağıda ayrılmıştır.
 
 ## 1. Belge haritası
@@ -100,7 +102,7 @@ docs/contributing.md
 
 Bu ağaç hedef yapıdır. SDK olmayan projede yeni .cs dosyalarının csproj Compile girdilerine eklenmesi gerekir.
 
-Arayüz iskeleti: Her ana ekran ayrı bir Form sınıfıdır (LoginForm, DashboardForm, ManagementForm, StatisticsForm) ve MovementDialog bağımsız bir Form sınıfıdır. DashboardForm ana ekrandır; ayrı bir MainForm yoktur ve ekranlar UserControl olarak başka bir forma yüklenmez. Beş form `Forms/` altında oluşturulmuştur ve şu anda tamamen boştur. Navigasyon, giriş doğrulaması ve popup açma davranışı henüz uygulanmamıştır. Program.cs uygulamayı LoginForm ile başlatır.
+Arayüz iskeleti: Her ana ekran ayrı bir Form sınıfıdır (LoginForm, DashboardForm, ManagementForm, StatisticsForm) ve MovementDialog bağımsız bir Form sınıfıdır. DashboardForm ana ekrandır; ayrı bir MainForm yoktur ve ekranlar UserControl olarak başka bir forma yüklenmez. Dört form `Forms/` altındadır ve çalışır durumdadır (MovementDialog kaldırıldı). Program.cs uygulamayı LoginForm ile başlatır.
 
 ## 6. Uçtan uca akış
 
